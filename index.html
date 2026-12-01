@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alisa's Book of LLMs: Systems, Math & Multimodal Audio Edition</title>
+  <title>Chibu-Learning | LLM Systems, Math & Multimodal Audio</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -105,7 +105,7 @@
               <i data-lucide="cpu" class="w-5 h-5"></i>
             </div>
             <div>
-              <h1 class="font-bold text-sm tracking-tight leading-tight">Alisa's Book of LLMs</h1>
+              <h1 class="font-bold text-sm tracking-tight leading-tight">Chibu-Learning</h1>
               <p class="text-[11px] font-mono text-indigo-600 dark:text-cyan-400">Systems · Math · Multimodal Audio</p>
             </div>
           </div>
@@ -139,8 +139,13 @@
       </div>
 
       <!-- Module List -->
-      <nav id="module-nav" class="flex-1 overflow-y-auto p-3 space-y-1.5">
-        <!-- Populated dynamically via JS -->
+      <nav aria-label="Curriculum" class="flex-1 overflow-y-auto p-3 space-y-2">
+        <button id="starter-link" type="button" onclick="showStarterLesson()" aria-current="page"
+          class="flex w-full items-center gap-2 p-3 text-left text-sm font-semibold rounded-xl border border-transparent text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 aria-[current=page]:border-indigo-500/40 aria-[current=page]:bg-indigo-500/10">
+          <i data-lucide="play-circle" class="w-4 h-4" aria-hidden="true"></i>
+          Start here
+        </button>
+        <div id="module-nav" class="space-y-1.5"></div>
       </nav>
 
       <!-- Footer Info -->
@@ -161,8 +166,8 @@
           </button>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span id="header-module-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">MODULE 00</span>
-              <h2 id="header-module-title" class="font-semibold text-sm sm:text-base truncate">Mathematical Foundations & First Principles</h2>
+              <span id="header-module-badge" hidden class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold shrink-0"></span>
+              <h2 id="header-module-title" class="font-semibold text-sm sm:text-base truncate">Start here</h2>
             </div>
           </div>
         </div>
@@ -175,16 +180,12 @@
           </button>
 
           <!-- Mark Module Mastered Button -->
-          <button id="toggle-mastery-btn" onclick="toggleCurrentModuleMastery()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 transition-all">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline" id="mastery-btn-label">Mark Mastered</span>
-          </button>
-
-          <!-- Toggle AI Research Tutor Drawer -->
-          <button onclick="toggleTutorDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
-            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
-            <span>AI Tutor</span>
-          </button>
+          <div id="module-mastery-control" hidden>
+            <button id="toggle-mastery-btn" onclick="toggleCurrentModuleMastery()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 transition-all">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline" id="mastery-btn-label">Mark Mastered</span>
+            </button>
+          </div>
 
           <!-- Theme Switcher -->
           <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-colors">
@@ -195,37 +196,52 @@
       </header>
 
       <!-- 4-Tab Navigation Bar -->
-      <div class="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-obsidian-900/50 px-4 lg:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto shrink-0">
-        <button onclick="switchTab('fundamentals')" data-tab="fundamentals" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>Deep Fundamentals</span>
-        </button>
-        <button onclick="switchTab('lab')" data-tab="lab" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
-          <i data-lucide="flask-conical" class="w-4 h-4"></i>
-          <span>Interactive Lab</span>
-          <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">LIVE</span>
-        </button>
-        <button onclick="switchTab('videos')" data-tab="videos" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
-          <i data-lucide="youtube" class="w-4 h-4"></i>
-          <span>Video Breakdowns</span>
-          <span id="video-count-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">1</span>
-        </button>
-        <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
-          <i data-lucide="brain-circuit" class="w-4 h-4"></i>
-          <span>Concept Check</span>
-        </button>
+      <div id="course-tabs" hidden class="shrink-0">
+        <div class="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-obsidian-900/50 px-4 lg:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <button onclick="switchTab('fundamentals')" data-tab="fundamentals" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Deep Fundamentals</span>
+          </button>
+          <button onclick="switchTab('lab')" data-tab="lab" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span>Interactive Lab</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">LIVE</span>
+          </button>
+          <button onclick="switchTab('videos')" data-tab="videos" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+            <i data-lucide="youtube" class="w-4 h-4"></i>
+            <span>Video Breakdowns</span>
+            <span id="video-count-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">1</span>
+          </button>
+          <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+            <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+            <span>Concept Check</span>
+          </button>
+        </div>
       </div>
 
       <!-- Scrollable Tab Content Container -->
       <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-        <div id="tab-container" class="max-w-5xl mx-auto pb-16">
+        <section id="starter-lesson" aria-labelledby="starter-heading" class="max-w-3xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 p-5 sm:p-8">
+          <p class="mb-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300">10-minute starter lesson</p>
+          <h3 id="starter-heading" tabindex="-1" class="text-2xl sm:text-3xl font-bold tracking-tight">How does an LLM pick the next token?</h3>
+          <p class="mt-3 max-w-prose text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">For each possible next token, a model assigns a score. Temperature changes how strongly those scores favor the top choices. Predict what happens when you turn it up, then test your prediction in the lab.</p>
+          <ol class="mt-5 ml-5 space-y-2 list-decimal text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+            <li>Compare the probability bars at low and high temperature.</li>
+            <li>Answer a concept check to explain what you saw.</li>
+          </ol>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button type="button" onclick="openStarterLab()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Open the temperature lab</button>
+            <button type="button" onclick="loadModule(0, 'fundamentals')" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-obsidian-800">Go to Mathematical Foundations</button>
+          </div>
+        </section>
+        <div id="tab-container" hidden tabindex="-1" class="max-w-5xl mx-auto pb-16">
           <!-- Dynamic Content Rendered Here -->
         </div>
       </main>
     </div>
 
     <!-- Docked / Floating AI Research Tutor Panel -->
-    <aside id="tutor-drawer" class="fixed inset-y-0 right-0 z-40 w-full sm:w-96 transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 shadow-2xl">
+    <aside id="tutor-drawer" inert class="fixed inset-y-0 right-0 z-40 w-full sm:w-96 transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 shadow-2xl">
       <!-- Tutor Header -->
       <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-indigo-500/10 via-cyan-500/10 to-transparent">
         <div class="flex items-center gap-2.5">
@@ -882,6 +898,16 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         quiz: [
           {
+            q: "In the temperature lab, what happened when you raised the temperature from 0.5 to 1.5?",
+            options: [
+              "The most likely token gained probability and the other bars shrank.",
+              "The probabilities spread out, giving lower-ranked tokens a better chance.",
+              "The model assigned identical probabilities to every token."
+            ],
+            answer: 1,
+            explanation: "Higher temperature spreads probability across more choices. The most likely token can still lead, but the gap between it and lower-ranked tokens narrows."
+          },
+          {
             q: String.raw`Why does Speculative Decoding preserve the exact output probability distribution of the target model $p(x)$?`,
             options: [
               String.raw`Because the draft model is distilled to zero KL divergence`,
@@ -1177,7 +1203,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
     // 2. APPLICATION STATE & INITIALIZATION
     // =========================================================================
     let state = {
-      currentModuleId: 1,
+      currentModuleId: null,
       currentTab: 'fundamentals',
       masteredModules: JSON.parse(localStorage.getItem('alisa_llm_mastered') || '[]'),
       searchQuery: '',
@@ -1209,11 +1235,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
     let duplexAnimFrame = null;
     let rvqAnimFrame = null;
 
-    document.addEventListener('DOMContentLoaded', () => {
-      renderSidebar();
-      loadModule(0);
-      lucide.createIcons();
-    });
+    document.addEventListener('DOMContentLoaded', () => showStarterLesson(false));
 
     // =========================================================================
     // 3. NAVIGATION, THEME & TOAST UTILITIES
@@ -1346,11 +1368,37 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       lucide.createIcons();
     }
 
-    function loadModule(id) {
-      state.currentModuleId = id;
+    function setStarterView(isStarter) {
+      document.getElementById('starter-lesson').hidden = !isStarter;
+      document.getElementById('tab-container').hidden = isStarter;
+      document.getElementById('course-tabs').hidden = isStarter;
+      document.getElementById('module-mastery-control').hidden = isStarter;
+      document.getElementById('header-module-badge').hidden = isStarter;
+      document.getElementById('starter-link').setAttribute('aria-current', isStarter ? 'page' : 'false');
+    }
+
+    function showStarterLesson(focusHeading = true) {
+      state.currentModuleId = null;
+      document.getElementById('header-module-title').textContent = 'Start here';
+      setStarterView(true);
+      renderSidebar();
+      switchTab('fundamentals');
+      closeMobileSidebar();
+      if (focusHeading) document.getElementById('starter-heading').focus();
+    }
+
+    function openStarterLab() {
+      Object.assign(state.infConfig, { temp: 0.5, topK: 6, topP: 1 });
+      loadModule(5, 'lab');
+    }
+
+    function loadModule(id, tabName = state.currentTab) {
       const mod = CURRICULUM.find(m => m.id === id);
       if (!mod) return;
 
+      const fromStarter = state.currentModuleId === null;
+      state.currentModuleId = id;
+      setStarterView(false);
       document.getElementById('header-module-badge').textContent = mod.code;
       document.getElementById('header-module-title').textContent = mod.title;
       document.getElementById('video-count-badge').textContent = mod.videos.length;
@@ -1369,9 +1417,12 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
 
       updateHeaderMasteryButton();
       renderSidebar();
-      switchTab(state.currentTab);
+      switchTab(tabName);
+      closeMobileSidebar();
+      if (fromStarter) document.getElementById('tab-container').focus();
+    }
 
-      // Close mobile sidebar if open
+    function closeMobileSidebar() {
       const sidebar = document.getElementById('sidebar');
       if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
         toggleMobileSidebar();
@@ -1393,6 +1444,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       });
 
       renderTabContent();
+      document.getElementById('main-content').scrollTop = 0;
     }
 
     function renderTabContent() {
@@ -2079,10 +2131,11 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         <div class="space-y-6">
           <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
             <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 5A: Temperature, Top-K & Top-P Logit Distribution Filter</h3>
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">To isolate temperature, use Top-K <strong>6</strong> and Top-P <strong>1.00</strong>. Look at the bars at temperature <strong>0.5</strong>, then move the slider to <strong>1.5</strong>. How does the gap between <strong>attention</strong> and <strong>memory</strong> change?</p>
             <div class="grid sm:grid-cols-3 gap-4 text-xs">
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
-                <label class="flex justify-between mb-1"><span>Temperature (T)</span><strong class="font-mono text-indigo-500" id="inf-t-val">${inf.temp}</strong></label>
-                <input type="range" min="0.1" max="2.0" step="0.1" value="${inf.temp}" oninput="state.infConfig.temp=+this.value; updateSamplingLab();" class="w-full accent-indigo-500">
+                <label for="inf-temperature" class="flex justify-between mb-1"><span>Temperature (T)</span><strong aria-hidden="true" class="font-mono text-indigo-500" id="inf-t-val">${inf.temp}</strong></label>
+                <input id="inf-temperature" type="range" min="0.1" max="2.0" step="0.1" value="${inf.temp}" oninput="state.infConfig.temp=+this.value; updateSamplingLab();" class="w-full accent-indigo-500">
               </div>
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
                 <label class="flex justify-between mb-1"><span>Top-K</span><strong class="font-mono text-cyan-500" id="inf-k-val">${inf.topK}</strong></label>
@@ -2094,6 +2147,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
               </div>
             </div>
             <div id="sampling-bars" class="space-y-2 pt-2"></div>
+            <button type="button" onclick="switchTab('quiz'); document.getElementById('quiz-heading').focus()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Check your understanding</button>
           </div>
 
           <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
@@ -2721,7 +2775,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       container.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="font-bold text-lg">Concept Mastery Check · ${mod.title}</h3>
+            <h3 id="quiz-heading" tabindex="-1" class="font-bold text-lg">Concept Mastery Check · ${mod.title}</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Verify your intuition on the equations and systems tradeoffs from this module.</p>
           </div>
           ${mod.quiz.map((qObj, qIdx) => `
@@ -2800,7 +2854,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       `;
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
-      const systemPrompt = `You are a rigorous, concise AI Systems & Multimodal Audio Research Tutor assisting a student studying "Alisa's Book of LLMs".
+      const systemPrompt = `You are a rigorous, concise AI Systems & Multimodal Audio Research Tutor assisting a student studying "Chibu-Learning".
 Current active module: ${mod.code} - ${mod.title}.
 Module topics: ${mod.summary}.
 Provide clear, mathematically accurate explanations using LaTeX ($...$ for inline, $$...$$ for display equations) and PyTorch/systems intuition. Keep responses well-structured and under 250 words unless a full derivation is requested.`;
