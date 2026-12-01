@@ -1834,11 +1834,11 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 1A: Byte-Pair Encoding (BPE) Subword Merge Stepper</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Type any text and step through iterative frequency merges to observe token count and fertility.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Type any text and apply a fixed list of learned merges to see how the token count changes.</p>
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="stepBPE(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200">− Undo Merge</button>
-                <button onclick="stepBPE(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ Merge Top Pair</button>
+                <button onclick="stepBPE(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500">Apply next merge</button>
               </div>
             </div>
             <input
@@ -1849,7 +1849,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
             />
             <div id="bpe-tokens-view" class="flex flex-wrap gap-1.5 min-h-[44px] p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800"></div>
             <div id="bpe-stats" class="text-xs font-mono text-slate-500 dark:text-slate-400 flex flex-wrap gap-4"></div>
-            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"><strong>Try it:</strong> Type <code>banana banana</code> and undo the merges until step 0. Predict which adjacent pair will merge first. Apply one merge, compare the token counts, and explain why repeated pairs can shorten the sequence.</p>
+            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"><strong>Try it:</strong> Type <code>the the</code> and undo the merges until step 0. The first rule combines <code>t</code> and <code>h</code>. Predict the new token count, apply one merge, and explain why the same rule can shorten both words.</p>
             <button type="button" onclick="openConceptCheck()" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Check your understanding</button>
           </div>
 
