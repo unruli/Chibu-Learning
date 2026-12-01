@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alisa's Book of LLMs: Systems, Math & Multimodal Audio Edition</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090e',
+              900: '#0d111a',
+              850: '#121826',
+              800: '#182032',
+              700: '#243049',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS & JS for rigorous mathematical derivations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom scrollbar for research notebook aesthetic */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* KaTeX display styling */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.75rem 0;
+      margin: 0.5rem 0;
+    }
+
+    /* Subtle pulse animation for live audio/duplex streams */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-200">
+
+  <!-- Toast Notification Banner (No alert() allowed) -->
+  <div id="toast-banner" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 max-w-sm">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border border-indigo-500/30 bg-white dark:bg-obsidian-850 text-sm font-medium">
+      <i data-lucide="sparkles" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-obsidian-900 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800/80">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-sm tracking-tight leading-tight">Alisa's Book of LLMs</h1>
+              <p class="text-[11px] font-mono text-indigo-600 dark:text-cyan-400">Systems · Math · Multimodal Audio</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Mastery Progress Bar -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Curriculum Mastery</span>
+            <span id="mastery-percent" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0% (0/9)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-obsidian-800 overflow-hidden">
+            <div id="mastery-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Search / Filter Input -->
+        <div class="mt-3 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          <input
+            type="text"
+            id="module-search"
+            oninput="filterModules(this.value)"
+            placeholder="Filter topics, SVD, KL, RVQ, RoPE..."
+            class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 placeholder-slate-400"
+          />
+        </div>
+      </div>
+
+      <!-- Module List -->
+      <nav id="module-nav" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <!-- Populated dynamically via JS -->
+      </nav>
+
+      <!-- Footer Info -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span>9 Deep-Dive Modules</span>
+        <span class="font-mono px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">v2.7 Math-Audio-Duplex</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- Top Header Bar -->
+      <header class="h-14 border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-obsidian-900/80 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="header-module-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">MODULE 00</span>
+              <h2 id="header-module-title" class="font-semibold text-sm sm:text-base truncate">Mathematical Foundations & First Principles</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Export Single-File HTML for Local Git Sync -->
+          <button onclick="exportProjectHTML()" title="Download index.html to your local folder" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:border-indigo-500/50 text-slate-700 dark:text-slate-200 transition-all">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <span class="hidden md:inline">Export HTML</span>
+          </button>
+
+          <!-- Mark Module Mastered Button -->
+          <button id="toggle-mastery-btn" onclick="toggleCurrentModuleMastery()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 transition-all">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" id="mastery-btn-label">Mark Mastered</span>
+          </button>
+
+          <!-- Toggle AI Research Tutor Drawer -->
+          <button onclick="toggleTutorDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            <span>AI Tutor</span>
+          </button>
+
+          <!-- Theme Switcher -->
+          <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-colors">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- 4-Tab Navigation Bar -->
+      <div class="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-obsidian-900/50 px-4 lg:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto shrink-0">
+        <button onclick="switchTab('fundamentals')" data-tab="fundamentals" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Deep Fundamentals</span>
+        </button>
+        <button onclick="switchTab('lab')" data-tab="lab" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          <span>Interactive Lab</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">LIVE</span>
+        </button>
+        <button onclick="switchTab('videos')" data-tab="videos" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+          <i data-lucide="youtube" class="w-4 h-4"></i>
+          <span>Video Breakdowns</span>
+          <span id="video-count-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">1</span>
+        </button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap">
+          <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+          <span>Concept Check</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Tab Content Container -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <div id="tab-container" class="max-w-5xl mx-auto pb-16">
+          <!-- Dynamic Content Rendered Here -->
+        </div>
+      </main>
+    </div>
+
+    <!-- Docked / Floating AI Research Tutor Panel -->
+    <aside id="tutor-drawer" class="fixed inset-y-0 right-0 z-40 w-full sm:w-96 transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 shadow-2xl">
+      <!-- Tutor Header -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-indigo-500/10 via-cyan-500/10 to-transparent">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm">AI Research Tutor</h3>
+            <p id="tutor-context-label" class="text-[11px] font-mono text-indigo-600 dark:text-cyan-400 truncate max-w-[210px]">Context: Module 1</p>
+          </div>
+        </div>
+        <button onclick="toggleTutorDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- One-Click Deep-Dive Prompt Chips -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-obsidian-950/60">
+        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">Context-Aware Deep-Dive Prompts:</p>
+        <div id="tutor-chips" class="flex flex-wrap gap-1.5">
+          <!-- Populated dynamically per module -->
+        </div>
+      </div>
+
+      <!-- Chat Messages Feed -->
+      <div id="tutor-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p class="font-semibold text-xs text-indigo-600 dark:text-cyan-400 mb-1">Gemini Research Assistant</p>
+          Ask me to derive equations, analyze PyTorch tensor shapes, compare audio codec bitrates, or quiz you on the active module.
+        </div>
+      </div>
+
+      <!-- Chat Input Form -->
+      <form onsubmit="handleTutorSubmit(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900">
+        <div class="flex items-end gap-2">
+          <textarea
+            id="tutor-input"
+            rows="2"
+            placeholder="Ask a technical question (e.g., 'Derive RVQ commitment loss')..."
+            class="flex-1 resize-none rounded-xl px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleTutorSubmit(event);}"
+          ></textarea>
+          <button type="submit" id="tutor-send-btn" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </aside>
+
+  </div>
+
+  <!-- Application Logic & Curriculum Data -->
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA STORE (9 MODULES: MODULE 0 MATH + MODULES 1-8)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        id: 0,
+        code: "MODULE 00",
+        tag: "Math Foundations",
+        title: "Mathematical Foundations & First Principles",
+        summary: "Linear algebra & SVD geometry, matrix calculus & Softmax Jacobians, Shannon entropy & KL divergence, and AdamW optimization theory.",
+        tutorPrompts: [
+          "Derive the Softmax Jacobian matrix step-by-step",
+          "Explain how SVD (W = U Σ V^T) motivates LoRA low-rank adaptation",
+          "Compare Forward KL vs Reverse KL in DPO and distillation",
+          "Why does AdamW decouple weight decay from adaptive gradients?"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <!-- 0.1 Linear Algebra & Tensor Geometry -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">0.1 Linear Algebra, SVD & Spectral Geometry</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Every transformer layer is a composition of high-dimensional linear maps and orthogonal projections. In self-attention, token affinity is governed by the inner product $\langle q, k \rangle = q^\top k = \|q\|_2 \|k\|_2 \cos\theta$, while <strong>Singular Value Decomposition (SVD)</strong> factorizes any weight matrix $W \in \mathbb{R}^{m \times n}$ into orthogonal rotation/reflection bases $U \in \mathbb{R}^{m \times m}$, $V \in \mathbb{R}^{n \times n}$, and non-negative singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$W = U \Sigma V^\top = \sum_{i=1}^{r} \sigma_i u_i v_i^\top, \qquad W_k = \arg\min_{\text{rank}(\tilde{W}) \le k} \|W - \tilde{W}\|_F = \sum_{i=1}^{k} \sigma_i u_i v_i^\top$$
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 mt-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
+                  <span class="font-semibold text-cyan-600 dark:text-cyan-400 block mb-1">Eckart–Young–Mirsky Theorem & LoRA</span>
+                  The best rank-$k$ approximation in Frobenius norm truncates the smallest singular values, incurring error $\|W - W_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$. Fine-tuning weight updates $\Delta W$ exhibit rapid singular value decay, explaining why LoRA ($B A$) works at rank $r \in [8, 64]$.
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
+                  <span class="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Spectral Norm ($\|W\|_2 = \sigma_1$) & Conditioning</span>
+                  The largest singular value $\sigma_1$ bounds the Lipschitz constant of a linear layer ($\|Wx\|_2 \le \sigma_1 \|x\|_2$), while the condition number $\kappa(W) = \sigma_1 / \sigma_r$ controls gradient anisotropy and numerical stability during BF16 training.
+                </div>
+              </div>
+            </div>
+
+            <!-- 0.2 Matrix Calculus & Reverse-Mode Autodiff -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">0.2 Matrix Calculus, VJPs & Softmax Jacobian</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Reverse-mode automatic differentiation computes gradients of a scalar loss $\mathcal{L}$ without materializing full Jacobian matrices by propagating <strong>Vector-Jacobian Products (VJPs)</strong> backward through the computational graph: $v^\top J_f(x)$. For the Softmax operator $p_i = \frac{e^{z_i}}{\sum_k e^{z_k}}$, differentiating with respect to logit $z_j$ yields:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\frac{\partial p_i}{\partial z_j} = p_i (\delta_{ij} - p_j) \implies J_{\text{softmax}}(z) = \text{diag}(p) - p p^\top$$
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                <strong>Residual Highway Gradient Preservation:</strong> In a deep residual network $x_{l+1} = x_l + \mathcal{F}_l(x_l)$, applying the chain rule from layer $L$ back to layer $l$ produces an additive identity path that prevents vanishing gradients across $100+$ transformer blocks:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 mt-2">
+                $$\frac{\partial \mathcal{L}}{\partial x_l} = \frac{\partial \mathcal{L}}{\partial x_L} \prod_{k=l}^{L-1} \left(I + \frac{\partial \mathcal{F}_k(x_k)}{\partial x_k}\right) = \frac{\partial \mathcal{L}}{\partial x_L} \left(I + \sum_{k=l}^{L-1} \frac{\partial \mathcal{F}_k(x_k)}{\partial x_k} + \mathcal{O}(\partial^2)\right)$$
+              </div>
+            </div>
+
+            <!-- 0.3 Probability & Information Theory -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">0.3 Information Theory: Entropy, Cross-Entropy & KL Divergence</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Autoregressive pre-training maximizes log-likelihood (MLE) of empirical data $P_{\text{data}}$, which is equivalent to minimizing Cross-Entropy $H(P, Q)$ and Forward KL Divergence $D_{\text{KL}}(P \| Q)$ against model distribution $Q_\theta$:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$H(P) = -\sum_{x} P(x)\log P(x), \qquad H(P, Q) = -\sum_{x} P(x)\log Q(x) = H(P) + D_{\text{KL}}(P \| Q), \qquad \text{PPL} = \exp\big(H(P, Q)\big)$$
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 mt-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">Forward KL: $D_{\text{KL}}(P \| Q) = \sum P \log(P/Q)$</span>
+                  <strong>Mass-Covering (Mean-Seeking):</strong> Penalizes $Q(x) \to 0$ wherever $P(x) > 0$. Used in pre-training & SFT so the model covers all valid continuations.
+                </div>
+                <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                  <span class="font-bold text-cyan-600 dark:text-cyan-400 block mb-1">Reverse KL: $D_{\text{KL}}(Q \| P) = \sum Q \log(Q/P)$</span>
+                  <strong>Mode-Seeking (Zero-Forcing):</strong> Penalizes $Q(x) > 0$ wherever $P(x) \approx 0$. Used in RLHF/DPO regularization so the policy locks onto high-reward modes without hallucinating.
+                </div>
+              </div>
+            </div>
+
+            <!-- 0.4 Optimization Theory & AdamW -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-amber-600 dark:text-amber-400 mb-2">0.4 Optimization Theory: AdamW & Decoupled Weight Decay</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Standard L2 regularization adds $\lambda \theta_t$ into the gradient $g_t$, inadvertently scaling weight decay inversely by $\sqrt{\hat{v}_t}$. <strong>AdamW</strong> decouples weight decay directly into the parameter update step alongside bias-corrected first ($m_t$) and second ($v_t$) moment estimates:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \quad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2, \quad \theta_{t+1} = \theta_t - \eta_t \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t\right)$$
+              </div>
+            </div>
+
+            <!-- PyTorch Verification Block -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-sm font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">PyTorch SVD Low-Rank & Softmax Jacobian Verification</h3>
+              <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"><code>import torch
+
+# 1. SVD Eckart-Young Low-Rank Approximation Error
+W = torch.randn(512, 512)
+U, S, Vh = torch.linalg.svd(W, full_matrices=False)
+rank = 16
+W_rank = (U[:, :rank] * S[:rank]) @ Vh[:rank, :]
+frobenius_err = torch.linalg.norm(W - W_rank, ord='fro')
+tail_singular_norm = torch.linalg.norm(S[rank:])
+assert torch.allclose(frobenius_err, tail_singular_norm, atol=1e-4)
+
+# 2. Exact Softmax Jacobian: J = diag(p) - outer(p, p)
+z = torch.tensor([2.0, 1.0, 0.1], requires_grad=True)
+p = torch.softmax(z, dim=0)
+J_analytic = torch.diag(p) - torch.outer(p, p)
+J_autograd = torch.autograd.functional.jacobian(lambda x: torch.softmax(x, dim=0), z)
+assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "fNk_zzaMoSs",
+            title: "Vectors, linear combinations, and linear transformations | Essence of Linear Algebra",
+            author: "3Blue1Brown",
+            duration: "14m 48s",
+            notes: "Geometric intuition behind matrices as linear transformations of space, basis vectors, and why matrix multiplication corresponds to composing transformations.",
+            chapters: [
+              { time: "00:00", label: "Vectors & span in high-dimensional spaces" },
+              { time: "05:30", label: "Linear transformations & basis vector tracking" },
+              { time: "10:45", label: "Matrix multiplication as transformation composition" }
+            ]
+          },
+          {
+            id: "tIeHLnjs5U8",
+            title: "Backpropagation calculus | Deep Learning Chapter 4",
+            author: "3Blue1Brown",
+            duration: "10m 17s",
+            notes: "Step-by-step derivation of the chain rule across computational graphs and how gradients flow backward through weights and activations.",
+            chapters: [
+              { time: "00:00", label: "Computational graph & chain rule derivatives" },
+              { time: "05:10", label: "Sensitivity to weights vs activations" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: "According to the Eckart–Young–Mirsky theorem, what is the exact Frobenius norm error ||W - W_k||_F of truncating an SVD to rank k?",
+            options: [
+              "The sum of the top k singular values",
+              "The Euclidean norm of the discarded singular values: sqrt(sum_{i=k+1}^r sigma_i^2)",
+              "The trace of U^T V",
+              "Zero whenever k >= 1"
+            ],
+            answer: 1,
+            explanation: "Because U and V are orthogonal (unitarily invariant norms), ||W - W_k||_F equals ||Sigma - Sigma_k||_F = sqrt(sum_{i=k+1}^r sigma_i^2). When singular values decay rapidly, a small rank k captures nearly all matrix energy."
+          },
+          {
+            q: "Why does Forward KL divergence D_KL(P || Q) encourage 'mass-covering' behavior in Q, whereas Reverse KL D_KL(Q || P) encourages 'mode-seeking' behavior?",
+            options: [
+              "Forward KL weights log(P/Q) by P(x), heavily penalizing Q(x) -> 0 wherever true data P(x) > 0",
+              "Reverse KL uses base-2 logarithms while Forward KL uses natural logarithms",
+              "Forward KL ignores regions where P(x) is high",
+              "Reverse KL is symmetric"
+            ],
+            answer: 0,
+            explanation: "In D_KL(P || Q) = sum P(x) log(P(x)/Q(x)), any x where P(x) > 0 and Q(x) -> 0 causes log(P/Q) -> +infinity, forcing Q to cover the entire support of P. Conversely, D_KL(Q || P) weights by Q(x), allowing Q to place zero mass on secondary modes of P."
+          },
+          {
+            q: "What is the off-diagonal entry (i != j) of the Softmax Jacobian d p_i / d z_j?",
+            options: [
+              "p_i * (1 - p_i)",
+              "-p_i * p_j",
+              "p_i + p_j",
+              "0"
+            ],
+            answer: 1,
+            explanation: "Since d p_i / d z_j = p_i (delta_{ij} - p_j), for i != j the Kronecker delta delta_{ij} = 0, yielding -p_i p_j. Increasing logit z_j slightly reduces the probability of every other class i."
+          }
+        ]
+      },
+      {
+        id: 1,
+        code: "MODULE 01",
+        tag: "Text & Geometry",
+        title: "Tokenization & Positional Geometry",
+        summary: "Byte-Pair Encoding (BPE) subword merges, fertility tradeoffs, and Rotary Position Embeddings (RoPE) complex-plane rotations.",
+        tutorPrompts: [
+          "Explain RoPE relative distance decay property",
+          "Why does high token fertility hurt multilingual LLMs?",
+          "Compare BPE vs Unigram LM tokenization",
+          "Quiz me on RoPE rotation matrices"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">1.1 Byte-Pair Encoding (BPE) & Subword Fertility</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Modern LLMs operate over discrete integer sequences $x = (x_1, \dots, x_T) \in \{1, \dots, |V|\}^T$. Byte-level BPE initializes the vocabulary $V_0$ with the 256 raw UTF-8 byte values and iteratively merges the most frequent adjacent pair $(u, v)$ in the training corpus:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$(u^*, v^*) = \arg\max_{(u,v) \in V_k \times V_k} \text{count}(u, v), \quad V_{k+1} = V_k \cup \{u^* \circ v^*\}$$
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 mt-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
+                  <span class="font-semibold text-cyan-600 dark:text-cyan-400 block mb-1">Token Fertility ($\mathcal{F}$)</span>
+                  Average tokens produced per word. Lower fertility increases effective context window length and reduces autoregressive decoding steps, but enlarges the embedding matrix $E \in \mathbb{R}^{|V| \times d_{\text{model}}}$.
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
+                  <span class="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Vocabulary Scaling (Llama-3 / Gemma)</span>
+                  Moving from 32k (Llama-2) to 128k (Llama-3) or 256k (Gemma) cuts English fertility by ~15% and code/multilingual fertility by >30%.
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">1.2 Rotary Position Embeddings (RoPE)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Rather than adding absolute positional vectors $p_m$ to token embeddings, RoPE injects relative position information directly into Query ($q_m$) and Key ($k_n$) vectors via a block-diagonal 2D rotation matrix $R_{\Theta, m}^d$ in complex space:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$R_{\Theta, m}^d x = \begin{pmatrix} \cos m\theta_1 & -\sin m\theta_1 & 0 & 0 \\ \sin m\theta_1 & \cos m\theta_1 & 0 & 0 \\ 0 & 0 & \ddots & \vdots \end{pmatrix} x, \quad \theta_i = \text{base}^{-2(i-1)/d}$$
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                Because rotation matrices are orthogonal ($R_m^\top R_n = R_{n-m}$), the inner product depends strictly on the <strong>relative distance</strong> $(n - m)$:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 mt-2">
+                $$\langle R_{\Theta, m}^d q, R_{\Theta, n}^d k \rangle = q^\top R_{\Theta, n-m}^d k = \text{Re}\left[\sum_{i=1}^{d/2} q_{[2i-1:2i]} k^*_{[2i-1:2i]} e^{i(n-m)\theta_i}\right]$$
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-sm font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">PyTorch Complex-Valued RoPE Implementation</h3>
+              <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"><code>def apply_rotary_emb(xq: torch.Tensor, xk: torch.Tensor, freqs_cis: torch.Tensor):
+    # Reshape [B, T, H, D] -> complex [B, T, H, D//2]
+    xq_ = torch.view_as_complex(xq.float().reshape(*xq.shape[:-1], -1, 2))
+    xk_ = torch.view_as_complex(xk.float().reshape(*xk.shape[:-1], -1, 2))
+    # Broadcast rotation angles e^{i * m * theta} across batch and heads
+    freqs_cis = freqs_cis.unsqueeze(0).unsqueeze(2)
+    xq_out = torch.view_as_real(xq_ * freqs_cis).flatten(3)
+    xk_out = torch.view_as_real(xk_ * freqs_cis).flatten(3)
+    return xq_out.type_as(xq), xk_out.type_as(xk)</code></pre>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "zduSFxRajkE",
+            title: "Let's build the GPT Tokenizer",
+            author: "Andrej Karpathy",
+            duration: "2h 13m",
+            notes: "Complete ground-up derivation and Python implementation of UTF-8 byte-level BPE, regex pre-tokenization patterns (GPT-2 vs GPT-4 cl100k_base), and edge cases like trailing whitespace and arithmetic tokenization.",
+            chapters: [
+              { time: "00:00", label: "Why tokenization causes LLM quirks (spelling, math)" },
+              { time: "18:40", label: "UTF-8 encoding & byte-level BPE merge loop" },
+              { time: "54:15", label: "Regex splitting rules in GPT-2 & GPT-4" },
+              { time: "1:42:10", label: "SentencePiece & vocabulary size tradeoffs" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`Why does RoPE preserve relative positional invariance inside the attention dot-product?`,
+            options: [
+              String.raw`Because sinusoidal vectors are added prior to LayerNorm`,
+              String.raw`Because 2D rotation matrices satisfy $R_m^\top R_n = R_{n-m}$`,
+              String.raw`Because causal masking zeroes out upper-triangular logits`,
+              String.raw`Because key projections do not use bias terms`
+            ],
+            answer: 1,
+            explanation: String.raw`Rotation matrices belong to the orthogonal group $\text{SO}(2)$. Multiplying a rotated query ($R_m q$) by a rotated key ($R_n k$) yields $q^\top (R_m^\top R_n) k = q^\top R_{n-m} k$, which depends solely on relative offset $(n - m)$.`
+          },
+          {
+            q: String.raw`What happens to model systems performance when vocabulary size $|V|$ increases from 32k to 128k?`,
+            options: [
+              String.raw`Token fertility increases and decoding slows down`,
+              String.raw`Input embedding & LM head parameter memory increases, while sequence length per document shrinks`,
+              String.raw`KV-cache size per token doubles`,
+              String.raw`RoPE base frequency must be set to zero`
+            ],
+            answer: 1,
+            explanation: String.raw`A larger vocabulary stores more multi-character subwords, compressing text into fewer tokens (lower fertility $\mathcal{F}$), at the cost of a larger $|V| \times d_{\text{model}}$ embedding/unembedding matrix.`
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: "MODULE 02",
+        tag: "Architecture",
+        title: "Transformer Internals & Attention Mechanics",
+        summary: "Scaled dot-product attention, MHA vs. MQA vs. GQA, exact KV-cache memory equations, RMSNorm, and SwiGLU FFN.",
+        tutorPrompts: [
+          "Calculate KV-cache VRAM for Llama-3 70B at 32k context",
+          "Why does SwiGLU use 8/3 * d_model hidden dimension?",
+          "Compare Pre-LN vs Post-LN gradient flow",
+          "Explain Grouped-Query Attention (GQA) arithmetic intensity"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">2.1 Scaled Dot-Product & Grouped-Query Attention (GQA)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                For query, key, and value matrices $Q \in \mathbb{R}^{T \times d_k}$, $K \in \mathbb{R}^{T \times d_k}$, $V \in \mathbb{R}^{T \times d_v}$, causal attention scales dot products by $1/\sqrt{d_k}$ to keep softmax gradients out of saturation regions (assuming unit-variance inputs, $\text{Var}(q \cdot k) = d_k$):
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M_{\text{causal}}\right)V$$
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                In <strong>Grouped-Query Attention (GQA)</strong>, $n_q$ query heads are partitioned into $n_{kv}$ groups ($n_{kv} \ll n_q$), sharing a single Key and Value head per group. This slashes KV-cache memory bandwidth by a factor of $n_q / n_{kv}$.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">2.2 Exact KV-Cache Memory Equation</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                During autoregressive inference, past Key and Value tensors are cached in GPU HBM across all $L$ layers for batch size $B$ and sequence length $S$:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\text{Memory}_{\text{KV}} = 2 \times B \times S \times L \times (n_{kv} \cdot d_{\text{head}}) \times \text{bytes\_per\_elem}$$
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                Factor of <strong>2</strong> accounts for storing both $K$ and $V$ tensors; $\text{bytes\_per\_elem} = 2$ for FP16/BF16, or $1$ for FP8/INT8 KV quantization.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">2.3 RMSNorm & SwiGLU Feed-Forward Networks</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Modern decoder-only transformers (Llama, Mistral, Qwen) drop mean-centering in LayerNorm in favor of <strong>RMSNorm</strong> and replace standard ReLU/GELU MLPs with gated <strong>SwiGLU</strong> layers ($d_{\text{ff}} = \frac{8}{3}d_{\text{model}}$ to preserve parameter count with 3 weight matrices):
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon}} \odot \gamma, \qquad \text{FFN}_{\text{SwiGLU}}(x) = \big(\text{SiLU}(xW_{\text{gate}}) \odot (xW_{\text{up}})\big) W_{\text{down}}$$
+              </div>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "ec9IQMiJBhs",
+            title: "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+            author: "3Blue1Brown",
+            duration: "26m 09s",
+            notes: "Geometric intuition behind Query, Key, and Value projections, causal masking, softmax temperature scaling, and multi-head subspace routing.",
+            chapters: [
+              { time: "00:00", label: "Context-aware embeddings & dot-product similarity" },
+              { time: "08:15", label: "Query, Key, and Value matrix projections" },
+              { time: "16:40", label: "Causal masking & softmax normalization" },
+              { time: "21:30", label: "Multi-Head Attention parallel subspaces" }
+            ]
+          },
+          {
+            id: "ISNdQcPhsts",
+            title: "Coding a Transformer from scratch on PyTorch, with full explanation",
+            author: "Umar Jamil",
+            duration: "1h 46m",
+            notes: "Line-by-line PyTorch implementation verifying exact tensor shapes across Multi-Head Attention, LayerNorm, residual connections, and positional encoding.",
+            chapters: [
+              { time: "14:20", label: "Multi-Head Attention tensor reshaping & transpose" },
+              { time: "39:10", label: "LayerNorm & Residual stream mechanics" },
+              { time: "1:05:00", label: "Encoder-Decoder vs Decoder-only causal masks" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`In Grouped-Query Attention (GQA) with $n_q = 32$ query heads and $n_{kv} = 8$ KV heads, by what factor is the KV-cache reduced compared to standard MHA?`,
+            options: ["2x", "4x", "8x", "32x"],
+            answer: 1,
+            explanation: String.raw`Each group of 4 query heads shares 1 Key and 1 Value head ($32 / 8 = 4$), reducing KV-cache storage and HBM read traffic by $4\times$.`
+          },
+          {
+            q: String.raw`Why do SwiGLU FFN layers typically set intermediate hidden size $d_{\text{ff}} \approx \frac{8}{3} d_{\text{model}}$ instead of $4 d_{\text{model}}$?`,
+            options: [
+              String.raw`To match GPU tensor core warp alignment`,
+              String.raw`Because SwiGLU uses three weight matrices ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$) instead of two`,
+              String.raw`Because $\text{SiLU}$ saturates above $8/3$`,
+              String.raw`To eliminate the residual connection`
+            ],
+            answer: 1,
+            explanation: String.raw`A standard 2-matrix FFN has $2 \cdot d \cdot (4d) = 8d^2$ parameters. With 3 matrices in SwiGLU, setting $d_{\text{ff}} = \frac{8}{3}d$ gives $3 \cdot d \cdot \left(\frac{8}{3}d\right) = 8d^2$ parameters, keeping parameter and FLOP counts constant.`
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: "MODULE 03",
+        tag: "Pre-Training",
+        title: "Pre-Training, Scaling Laws & Distributed Systems",
+        summary: "Chinchilla compute-optimal laws, AdamW mixed-precision memory anatomy, and ZeRO / FSDP / Tensor Parallelism.",
+        tutorPrompts: [
+          "Break down the 16 bytes/param in mixed-precision AdamW",
+          "Derive C ≈ 6ND for forward + backward pass FLOPs",
+          "Compare ZeRO-3 (FSDP) vs Tensor Parallelism communication",
+          "Why do modern models over-train past Chinchilla optimal?"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">3.1 Chinchilla Scaling Laws & Compute Budget ($C \approx 6ND$)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                For a dense transformer with $N$ non-embedding parameters trained on $D$ tokens, one forward pass requires $\approx 2N$ FLOPs per token and the backward pass requires $\approx 4N$ FLOPs per token, yielding total training compute:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$C \approx 6 N D, \qquad L(N, D) = E + \frac{A}{N^\alpha} + \frac{B}{D^\beta} \quad (\alpha \approx 0.34, \; \beta \approx 0.28)$$
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                <strong>Hoffmann et al. (Chinchilla):</strong> Under a fixed FLOP budget $C$, $N$ and $D$ should scale proportionally ($D \approx 20N$). However, inference-heavy models (e.g., Llama-3 8B trained on 15T tokens, $D \approx 1875N$) deliberately over-train smaller models to amortize inference serving cost.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">3.2 Mixed-Precision AdamW Memory Breakdown</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Training a model with $N$ parameters in BF16/FP16 mixed precision requires <strong>16 bytes per parameter</strong> for static model states (excluding activations):
+              </p>
+              <div class="grid sm:grid-cols-4 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                  <div class="font-mono font-bold text-indigo-600 dark:text-indigo-400">2 Bytes</div>
+                  <div class="font-semibold mt-0.5">BF16 Weights</div>
+                  <p class="text-[11px] text-slate-500 mt-1">Fast forward/backward matmuls</p>
+                </div>
+                <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                  <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">2 Bytes</div>
+                  <div class="font-semibold mt-0.5">BF16 Gradients</div>
+                  <p class="text-[11px] text-slate-500 mt-1">Computed during backprop</p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                  <div class="font-mono font-bold text-emerald-600 dark:text-emerald-400">4 Bytes</div>
+                  <div class="font-semibold mt-0.5">FP32 Master Weights</div>
+                  <p class="text-[11px] text-slate-500 mt-1">Prevents small update underflow</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                  <div class="font-mono font-bold text-amber-600 dark:text-amber-400">8 Bytes</div>
+                  <div class="font-semibold mt-0.5">AdamW States ($m, v$)</div>
+                  <p class="text-[11px] text-slate-500 mt-1">4B FP32 momentum + 4B FP32 variance</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">3.3 3D Parallelism & ZeRO / FSDP</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>ZeRO-1 / 2 / 3 (FSDP):</strong> Shards optimizer states (ZeRO-1), gradients (ZeRO-2), and model parameters (ZeRO-3) across $N_d$ data-parallel ranks, replacing AllReduce with ReduceScatter + AllGather.</li>
+                <li><strong>Tensor Parallelism (TP):</strong> Splits individual weight matrices column-wise and row-wise across GPUs within a single node (requires high-bandwidth NVLink due to per-layer AllReduce).</li>
+                <li><strong>Pipeline Parallelism (PP):</strong> Partitions consecutive layers across nodes using 1F1B (One-Forward-One-Backward) micro-batch schedules to minimize pipeline bubble idle time.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "4Bdc55j80l8",
+            title: "The Illustrated Transformer & Training Dynamics",
+            author: "The AI Epiphany / Systems Breakdown",
+            duration: "21m 45s",
+            notes: "Visual walkthrough of forward/backward tensor flow, cross-entropy loss over vocabulary logits, and gradient accumulation across distributed workers.",
+            chapters: [
+              { time: "00:00", label: "Autoregressive cross-entropy objective" },
+              { time: "07:30", label: "Activation memory vs parameter memory" },
+              { time: "14:20", label: "Data parallelism & gradient synchronization" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`How much static GPU memory is required just to hold weights, gradients, and AdamW optimizer states for a $7\text{B}$ parameter model in mixed precision (without ZeRO sharding)?`,
+            options: ["14 GB", "28 GB", "56 GB", "112 GB"],
+            answer: 3,
+            explanation: String.raw`Mixed-precision AdamW requires 16 bytes per parameter (2B weights + 2B grads + 4B FP32 master weights + 8B FP32 $m, v$ states). $7\text{ billion} \times 16\text{ bytes} = 112\text{ GB}$.`
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: "MODULE 04",
+        tag: "Post-Training",
+        title: "Post-Training, PEFT & Preference Alignment",
+        summary: "LoRA/QLoRA low-rank updates, Bradley-Terry reward modeling, PPO vs. DPO closed-form loss, and GRPO.",
+        tutorPrompts: [
+          "Derive the DPO loss from the RLHF KL-constrained objective",
+          "How does QLoRA NF4 quantization save VRAM without losing accuracy?",
+          "Compare DPO vs GRPO for reasoning tasks",
+          "Why does LoRA initialize A with Gaussian noise and B with zeros?"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">4.1 Low-Rank Adaptation (LoRA) & QLoRA</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                LoRA hypothesizes that weight updates $\Delta W \in \mathbb{R}^{d \times k}$ during fine-tuning have low intrinsic rank $r \ll \min(d, k)$. Pretrained weights $W_0$ remain frozen while trainable low-rank matrices $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times k}$ are injected:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$h = W_0 x + \frac{\alpha}{r} B A x, \qquad A \sim \mathcal{N}(0, \sigma^2), \quad B = 0 \implies \Delta W|_{t=0} = 0$$
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                <strong>QLoRA:</strong> Quantizes frozen $W_0$ to 4-bit NormalFloat (NF4) with double quantization, dequantizing on-the-fly to BF16 during forward/backward matmuls while keeping $A, B$ and AdamW states in BF16/FP32.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">4.2 Direct Preference Optimization (DPO) & GRPO</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Instead of training a separate reward model $r_\phi(x,y)$ and running unstable online PPO, DPO reparameterizes the reward function directly in terms of the policy $\pi_\theta$ and frozen reference policy $\pi_{\text{ref}}$:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\mathcal{L}_{\text{DPO}}(\pi_\theta; \pi_{\text{ref}}) = -\mathbb{E}_{(x, y_w, y_l)}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                <strong>Group Relative Policy Optimization (GRPO):</strong> Eliminates the critic/value network in PPO by sampling a group of $G$ outputs $\{o_1, \dots, o_G\}$ per prompt and normalizing their verifiable rewards $A_i = \frac{r_i - \text{mean}(\{r_j\})}{\text{std}(\{r_j\})}$.
+              </p>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "qGyFrqc34yc",
+            title: "Reinforcement Learning from Human Feedback (RLHF) & PPO explained with math",
+            author: "Umar Jamil",
+            duration: "1h 12m",
+            notes: "Complete derivation of Bradley-Terry preference modeling, KL-divergence penalty against the SFT reference policy, and PPO clipped surrogate objective.",
+            chapters: [
+              { time: "00:00", label: "Why SFT alone fails & Bradley-Terry loss" },
+              { time: "24:10", label: "KL-divergence reward penalty derivation" },
+              { time: "48:00", label: "PPO clipped objective & value function" }
+            ]
+          },
+          {
+            id: "XZLc09hkMwA",
+            title: "Direct Preference Optimization (DPO) paper explained",
+            author: "AI Coffee Break with Letitia",
+            duration: "15m 30s",
+            notes: "Clear visual walkthrough of how DPO eliminates the explicit reward model and optimizes implicit log-probability margins directly.",
+            chapters: [
+              { time: "00:00", label: "RLHF bottleneck vs DPO closed-form solution" },
+              { time: "06:45", label: "Implicit reward margin & beta hyperparameter" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`Why is LoRA matrix $B$ initialized to zero while matrix $A$ is initialized with random Gaussian values?`,
+            options: [
+              String.raw`To ensure $\Delta W = BA = 0$ at step 0 so training starts from the exact pretrained model behavior`,
+              String.raw`To prevent gradient flow into matrix $A$`,
+              String.raw`Because zero matrices invert faster on Tensor Cores`,
+              String.raw`To enforce orthogonality between $A$ and $B$`
+            ],
+            answer: 0,
+            explanation: String.raw`Initializing $B = 0$ ensures $\Delta W = BA = 0$ at the start of training, preserving the pretrained policy's initial distribution while allowing non-zero gradients to flow into $B$ on the very first backward pass.`
+          }
+        ]
+      },
+      {
+        id: 5,
+        code: "MODULE 05",
+        tag: "Inference Systems",
+        title: "Inference Optimization & Decoding Systems",
+        summary: "Prefill vs. decode arithmetic intensity, FlashAttention SRAM tiling, quantization, and speculative decoding.",
+        tutorPrompts: [
+          "Why is autoregressive decoding memory-bandwidth bound?",
+          "Explain FlashAttention online softmax tiling",
+          "Derive speculative decoding expected accepted tokens",
+          "Compare Top-P (nucleus) vs Min-P sampling"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">5.1 Prefill (Compute-Bound) vs. Decode (Memory-Bound)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                LLM inference consists of two distinct phases with radically different hardware bottlenecks (Arithmetic Intensity = FLOPs / Bytes transferred from HBM):
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">1. Prefill Phase (Prompt Processing)</span>
+                  Processes all $T_{\text{prompt}}$ tokens in parallel via dense Matrix-Matrix multiplications (GEMM). High arithmetic intensity $\implies$ <strong>Compute-Bound</strong> (saturates GPU Tensor Cores). Determines Time-to-First-Token (TTFT).
+                </div>
+                <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                  <span class="font-bold text-cyan-600 dark:text-cyan-400 block mb-1">2. Autoregressive Decode Phase</span>
+                  Generates 1 token per step via Matrix-Vector products (GEMV). Must read all model weights + KV-cache from HBM for just 1 token $\implies$ <strong>Memory-Bandwidth Bound</strong>. Determines Inter-Token Latency (ITL).
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">5.2 FlashAttention & Speculative Decoding</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                <strong>FlashAttention:</strong> Avoids materializing the $O(T^2)$ attention matrix $S = QK^\top$ in slow HBM by tiling $Q, K, V$ into fast on-chip SRAM and computing <em>online softmax</em> with running max $m(x)$ and normalization $l(x)$ statistics.
+              </p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-2">
+                <strong>Speculative Decoding:</strong> A fast draft model $q(x)$ proposes $\gamma$ candidate tokens, which the target model $p(x)$ verifies in a <em>single parallel forward pass</em>. Each token $x_i$ is accepted with probability $\min\left(1, \frac{p(x_i)}{q(x_i)}\right)$, guaranteeing the exact target distribution $p(x)$ with expected accepted tokens per step:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
+              </div>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "ISNdQcPhsts",
+            title: "Inference Optimization, KV Cache & Decoding Strategies",
+            author: "Umar Jamil",
+            duration: "1h 46m",
+            notes: "Detailed walkthrough of autoregressive KV-cache indexing, beam search vs nucleus sampling, and batch throughput tradeoffs.",
+            chapters: [
+              { time: "1:18:00", label: "KV-Cache append & memory layout" },
+              { time: "1:31:20", label: "Temperature, Top-K & Top-P logit filtering" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`Why does Speculative Decoding preserve the exact output probability distribution of the target model $p(x)$?`,
+            options: [
+              String.raw`Because the draft model is distilled to zero KL divergence`,
+              String.raw`Because rejection sampling accepts with $\min(1, p(x)/q(x))$ and resamples from $\text{norm}(\max(0, p(x) - q(x)))$ on rejection`,
+              String.raw`Because temperature is always fixed to $0.0$`,
+              String.raw`Because draft tokens bypass LayerNorm`
+            ],
+            answer: 1,
+            explanation: String.raw`Modified rejection sampling mathematically guarantees that the marginal distribution of accepted + resampled tokens equals $p(x)$ identically, making speculative decoding lossless.`
+          }
+        ]
+      },
+      {
+        id: 6,
+        code: "MODULE 06",
+        tag: "Audio Modality",
+        title: "Audio Modality & Neural Audio Codecs",
+        summary: "Log-Mel spectrograms, Whisper/HuBERT speech encoders, Residual Vector Quantization (RVQ), and Mimi/EnCodec/DAC.",
+        tutorPrompts: [
+          "Derive the RVQ commitment loss and straight-through estimator",
+          "How does Mimi disentangle semantic vs acoustic tokens?",
+          "Calculate bitrate for an 8-codebook 12.5 Hz codec with K=2048",
+          "Compare continuous Whisper features vs discrete RVQ tokens"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">6.1 From Continuous Waveforms to Speech Representations</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Raw audio waveforms $x(t)$ sampled at $16\text{ kHz}$ or $24\text{ kHz}$ are ultra-dense ($24,000$ scalar samples/sec). Speech encoders compress audio via two primary pathways:
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">1. Log-Mel Spectrogram + Encoder (Whisper / HuBERT)</span>
+                  Short-Time Fourier Transform (STFT) with $25\text{ ms}$ windows and $10\text{ ms}$ hop ($100\text{ Hz}$), projected onto 80–128 perceptual Mel filterbanks, then downsampled via Conv1D stride-2 to $50\text{ Hz}$ ($20\text{ ms}$ frames).
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                  <span class="font-bold text-cyan-600 dark:text-cyan-400 block mb-1">2. End-to-End Neural Audio Codecs (EnCodec, DAC, Mimi)</span>
+                  Strided causal ConvNet / SEANet encoder directly maps raw $24\text{ kHz}$ audio into low-rate latent frames ($12.5\text{ Hz}$ to $75\text{ Hz}$) quantized into discrete integer tokens for autoregressive modeling.
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">6.2 Residual Vector Quantization (RVQ) Math</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                A single VQ codebook of size $K$ only provides $\log_2 K$ bits per frame (insufficient for high-fidelity audio). <strong>Residual Vector Quantization (RVQ)</strong> cascades $N_q$ quantizers, where each stage $i$ quantizes the residual error $r_i$ left by previous stages:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$r_1 = z_e(x), \qquad c_i = \arg\min_{k \in \{1\dots K\}} \|r_i - e_{i,k}\|_2^2, \qquad r_{i+1} = r_i - e_{i, c_i}, \qquad \hat{z}_q(x) = \sum_{i=1}^{N_q} e_{i, c_i}$$
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                Because $\arg\min$ is non-differentiable, gradients pass via the <strong>Straight-Through Estimator (STE)</strong> alongside a VQ codebook & commitment loss ($\text{sg}[\cdot]$ = stop-gradient):
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 mt-2">
+                $$\mathcal{L}_{\text{RVQ}} = \sum_{i=1}^{N_q} \Big( \|\text{sg}[r_i] - e_{i, c_i}\|_2^2 + \beta \|r_i - \text{sg}[e_{i, c_i}]\|_2^2 \Big), \qquad \text{Bitrate (bps)} = f_s \cdot N_q \cdot \log_2 K$$
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">6.3 Semantic vs. Acoustic Token Disentanglement (Mimi & SpeechTokenizer)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                In split-RVQ architectures like Kyutai's <strong>Mimi</strong> ($12.5\text{ Hz}$, $N_q=8$, $K=2048 \implies 1.1\text{ kbps}$), the <strong>1st quantizer ($q_1$)</strong> is distilled against self-supervised WavLM representations to capture <em>phonetic/semantic content</em>, while quantizers <strong>$q_2 \dots q_8$</strong> model residual <em>acoustic timbre, room acoustics, and prosody</em>.
+              </p>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "Dv31P1aTVOs",
+            title: "Moshi & Mimi: Neural Audio Codec and Speech-Text Foundation Model",
+            author: "Kyutai Research",
+            duration: "14m 20s",
+            notes: "Deep technical breakdown of Mimi's causal streaming encoder-decoder, 12.5 Hz frame rate, WavLM semantic distillation into codebook 1, and low-latency acoustic reconstruction.",
+            chapters: [
+              { time: "00:00", label: "Why 12.5 Hz frame rate unlocks real-time audio LLMs" },
+              { time: "03:45", label: "Mimi Split-RVQ: Semantic codebook 1 vs Acoustic 2-8" },
+              { time: "08:10", label: "Causal streaming convolutions for <80ms codec latency" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`What is the exact bitrate of a neural audio codec operating at $f_s = 12.5\text{ Hz}$ frame rate, $N_q = 8$ RVQ codebooks, and codebook size $K = 2048$?`,
+            options: ["550 bps", "1,100 bps (1.1 kbps)", "4,400 bps (4.4 kbps)", "12,500 bps (12.5 kbps)"],
+            answer: 1,
+            explanation: String.raw`Each codebook index requires $\log_2(2048) = 11\text{ bits}$. With $8$ codebooks per frame at $12.5\text{ frames/sec}$: $12.5 \times 8 \times 11 = 1,100\text{ bits per second}$ ($1.1\text{ kbps}$).`
+          },
+          {
+            q: String.raw`In Mimi and SpeechTokenizer, what is the role of the first RVQ codebook ($q_1$)?`,
+            options: [
+              String.raw`It stores high-frequency background noise`,
+              String.raw`It is distilled from self-supervised speech encoders (like WavLM) to capture phonetic/semantic content`,
+              String.raw`It encodes speaker gender only`,
+              String.raw`It is discarded during inference`
+            ],
+            answer: 1,
+            explanation: String.raw`Distilling $q_1$ against WavLM aligns the coarse discrete token with linguistic semantics, allowing the LLM backbone to reason over speech cleanly while $q_2 \dots q_8$ fill in acoustic fidelity.`
+          }
+        ]
+      },
+      {
+        id: 7,
+        code: "MODULE 07",
+        tag: "Audio-LLMs",
+        title: "Audio-Language Models (ALMs)",
+        summary: "Continuous speech projectors vs. discrete RVQ token interleaving vs. Inner Monologue text-leads/audio-trails.",
+        tutorPrompts: [
+          "Compare Qwen2-Audio continuous projector vs Moshi discrete tokens",
+          "Why does Moshi delay acoustic tokens by 1-2 steps behind text tokens?",
+          "How do ALMs preserve paralinguistics (emotion, sarcasm, cadence)?",
+          "Calculate context window usage for 5 minutes of audio across ALM paradigms"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">7.1 Three Architectural Paradigms for Audio-Language Models</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Traditional ASR-LLM-TTS cascades strip away pitch, emotion, hesitation, and speaker identity by collapsing audio into flat text transcripts. Native ALMs preserve end-to-end acoustic representations via three paradigms:
+              </p>
+              <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                  <div class="font-bold text-indigo-600 dark:text-indigo-400 text-sm mb-1">Paradigm A: Continuous Speech Encoder + Projector (Qwen2-Audio, LLaMA-Omni)</div>
+                  <p class="text-slate-600 dark:text-slate-300">A frozen/fine-tuned Whisper encoder extracts continuous hidden states $H \in \mathbb{R}^{T \times d_{\text{audio}}}$, downsampled via strided Conv1D/MLP/Q-Former to $12.5\text{–}25\text{ Hz}$ and injected directly into the LLM's embedding space. Excels at audio understanding; requires a separate streaming talker head for speech output.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                  <div class="font-bold text-cyan-600 dark:text-cyan-400 text-sm mb-1">Paradigm B: Discrete Audio-Text Interleaving (SpeechGPT, GLM-4-Voice)</div>
+                  <p class="text-slate-600 dark:text-slate-300">Expands the LLM vocabulary $V = V_{\text{text}} \cup V_{\text{audio}}$ with discrete speech tokens. Text and audio tokens are interleaved sequentially (e.g., 13 text tokens followed by 26 speech tokens in GLM-4-Voice), enabling unified next-token cross-entropy training.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                  <div class="font-bold text-emerald-600 dark:text-emerald-400 text-sm mb-1">Paradigm C: Parallel "Inner Monologue" Text-Leads / Audio-Trails (Moshi)</div>
+                  <p class="text-slate-600 dark:text-slate-300">At every $80\text{ ms}$ frame ($12.5\text{ Hz}$), the model predicts a text token stream $W_t$ in parallel with $N_q$ audio RVQ tokens $A_{t, 1\dots N_q}$, applying an <strong>acoustic delay $\tau \in \{1, 2\}$ frames</strong> so text reasoning leads acoustic synthesis ($W_t$ conditions $A_{t+\tau}$).</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">7.2 Joint Factorization with Acoustic Delay ($\tau$)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                In hierarchical multi-stream modeling, predicting acoustic detail conditioned on the semantic/text token at the same frame prevents phonetic hallucination and dramatically improves linguistic coherence:
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                $$P(W_{1:T}, A_{1:T, 1:N_q}) = \prod_{t=1}^{T} P(W_t \mid S_{<t}) \cdot P(A_{t,1} \mid W_t, S_{<t}) \prod_{q=2}^{N_q} P(A_{t,q} \mid W_t, A_{t, <q}, S_{<t})$$
+              </div>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "Dv31P1aTVOs",
+            title: "Moshi: Inner Monologue & Multi-Stream Speech-Text Architecture",
+            author: "Kyutai Research",
+            duration: "14m 20s",
+            notes: "Explains how Inner Monologue aligns time-aligned text tokens with Mimi RVQ streams using an acoustic delay offset to preserve LLM reasoning quality.",
+            chapters: [
+              { time: "05:20", label: "Inner Monologue: Time-aligned text + audio streams" },
+              { time: "09:40", label: "Acoustic delay offset (1-2 steps) derivation" }
+            ]
+          },
+          {
+            id: "JKA_v5Bb_tI",
+            title: "Moshi The Talking AI - Architecture & Real-Time Speech Breakdown",
+            author: "Sam Witteveen",
+            duration: "18m 12s",
+            notes: "Practical architectural comparison of speech-native models versus traditional Whisper + LLM + TTS pipelines, highlighting latency and prosody retention.",
+            chapters: [
+              { time: "00:00", label: "Cascaded ASR-LLM-TTS vs Speech-Native ALMs" },
+              { time: "07:15", label: "Multi-stream token hierarchy & RQ-Transformer" },
+              { time: "13:50", label: "Prosody, emotion, and voice consistency" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`What is the purpose of introducing an acoustic delay ($\tau = 1$ or $2$ frames) between the text stream and audio RVQ streams in Moshi's Inner Monologue?`,
+            options: [
+              String.raw`To give the Acoustic Echo Canceller extra buffer time`,
+              String.raw`So the model first commits to the semantic word/text token $W_t$ before generating the corresponding acoustic realization $A_{t+\tau}$`,
+              String.raw`To compress the KV-cache by 50%`,
+              String.raw`To convert $24\text{ kHz}$ audio to $8\text{ kHz}$`
+            ],
+            answer: 1,
+            explanation: String.raw`Delaying acoustic tokens by $1\text{–}2$ frames ensures that the text token $W_t$ is sampled first and fed into the depth transformer to condition the phonetic/acoustic tokens, preventing phonetic drift.`
+          }
+        ]
+      },
+      {
+        id: 8,
+        code: "MODULE 08",
+        tag: "Full-Duplex",
+        title: "Full-Duplex Spoken Dialogue Models",
+        summary: "Dual-stream simultaneous user/agent modeling, RQ-Transformer hierarchy, cooperative barge-in, backchanneling, and AEC.",
+        tutorPrompts: [
+          "Why does cascaded VAD -> ASR -> LLM -> TTS fail at natural turn-taking?",
+          "Explain RQ-Transformer Temporal vs Depth Transformers",
+          "How do full-duplex models distinguish backchannels from barge-ins?",
+          "Calculate theoretical minimum latency of a 12.5 Hz duplex model"
+        ],
+        fundamentals: String.raw`
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">8.1 Half-Duplex Cascades vs. Native Full-Duplex Dialogue</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                Human spoken conversation exhibits median turn-taking gaps of <strong>$200\text{–}300\text{ ms}$</strong>, frequent overlapping backchannels (<em>"uh-huh", "right"</em>), and immediate cooperative barge-ins. Cascaded half-duplex pipelines suffer from structural bottlenecks:
+              </p>
+              <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs mb-3">
+                <span class="font-bold text-rose-600 dark:text-rose-400">Cascaded Pipeline Bottleneck:</span>
+                <code class="font-mono block mt-1">User Audio → VAD Endpointing (~500ms) → ASR (~300ms) → LLM TTFT (~400ms) → Streaming TTS (~300ms) = 1,500ms+ Latency</code>
+                <span class="text-slate-600 dark:text-slate-300 block mt-1">Furthermore, half-duplex systems are <strong>deaf while speaking</strong>—they cannot hear user backchannels or gracefully yield when interrupted unless hard-killed by an external energy threshold.</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mb-2">8.2 Dual-Stream Multi-Codebook Modeling & RQ-Transformer</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                A native full-duplex model (e.g., Moshi, SyncLLM, Freeze-Omni) processes <strong>both the User Input Stream $U_t$ and the Agent Output Stream $A_t$ simultaneously</strong> at every discrete frame $t$ ($80\text{ ms}$ step at $12.5\text{ Hz}$). Instead of flattening $1 + 2N_q = 17$ tokens per step into a $17\times$ longer sequence, a hierarchical <strong>RQ-Transformer</strong> splits compute into two axes:
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">1. Temporal Transformer (7B Backbone)</span>
+                  Runs once per $80\text{ ms}$ time step $t$ over the summed embeddings of user audio tokens $U_{t-1, 1:N_q}$, agent text $W_{t-1}$, and agent audio $A_{t-1, 1:N_q}$. Sequence length stays strictly $12.5\text{ tokens/sec}$!
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                  <span class="font-bold text-cyan-600 dark:text-cyan-400 block mb-1">2. Depth Transformer (Small Intra-Frame)</span>
+                  Takes the Temporal Transformer's hidden state $h_t$ and autoregressively generates the $N_q$ agent RVQ tokens $A_{t, 1} \to A_{t, 2} \to \dots \to A_{t, N_q}$ within the same $80\text{ ms}$ budget.
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">8.3 Turn-Taking Dynamics: Barge-In, Backchannels & AEC</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>Acoustic Echo Cancellation (AEC):</strong> Crucial front-end DSP/neural filter that subtracts the agent's own speaker playback from the microphone signal so the model does not hallucinate self-interruption.</li>
+                <li><strong>Semantic Backchanneling vs. Barge-In:</strong> Because the model continuously attends to $U_t$ while generating $A_t$, short low-commitment utterances (<em>"mm-hmm", "yeah"</em>) keep the agent's floor active, whereas content-bearing interjections (<em>"Wait, hold on—"</em>) trigger smooth prosodic attenuation and turn yielding within 1–2 frames ($80\text{–}160\text{ ms}$).</li>
+                <li><strong>Explicit State / Control Tokens:</strong> Systems like SyncLLM and Haru augment the stream with control tokens (<code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800">&lt;SPEAK&gt;</code>, <code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800">&lt;LISTEN&gt;</code>, <code class="font-mono text-xs px-1 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800">&lt;BACKCHANNEL&gt;</code>) for deterministic state transitions.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        videos: [
+          {
+            id: "Dv31P1aTVOs",
+            title: "Moshi: Full-Duplex Speech-Text Foundation Model for Real-Time Dialogue",
+            author: "Kyutai Research",
+            duration: "14m 20s",
+            notes: "Demonstrates simultaneous dual-stream listening and speaking, 160ms theoretical / 200ms practical latency, RQ-Transformer temporal + depth architecture, and natural overlapping conversation.",
+            chapters: [
+              { time: "01:10", label: "Why full-duplex eliminates turn-taking latency" },
+              { time: "06:30", label: "Dual-stream user + system modeling in RQ-Transformer" },
+              { time: "11:15", label: "Multi-stream training on real conversational overlaps" }
+            ]
+          },
+          {
+            id: "JKA_v5Bb_tI",
+            title: "Full-Duplex Voice AI: Barge-In, Latency & Dual Streams",
+            author: "Sam Witteveen",
+            duration: "18m 12s",
+            notes: "Covers how duplex models handle interruptions, acoustic echo cancellation, and simultaneous audio streams without VAD endpointing delays.",
+            chapters: [
+              { time: "03:40", label: "Turn-taking latency comparison (1.5s vs 200ms)" },
+              { time: "10:25", label: "Handling barge-in & overlapping speech naturally" }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            q: String.raw`How does the RQ-Transformer prevent sequence length explosion when modeling $17$ simultaneous tokens ($1$ text + $8$ agent audio + $8$ user audio) per $80\text{ ms}$ frame?`,
+            options: [
+              String.raw`It drops $15$ of the $17$ tokens randomly`,
+              String.raw`It sums embeddings across streams per time step for the 7B Temporal Transformer, and uses a small Depth Transformer across the $N_q$ codebooks within each frame`,
+              String.raw`It runs $17$ separate 7B LLMs in parallel`,
+              String.raw`It converts all tokens to ASCII text`
+            ],
+            answer: 1,
+            explanation: String.raw`Summing stream embeddings keeps the large Temporal Transformer sequence rate at just $12.5\text{ steps/sec}$, while a lightweight Depth Transformer resolves the intra-frame codebook dependencies.`
+          },
+          {
+            q: String.raw`Why is Acoustic Echo Cancellation (AEC) critical in a native full-duplex spoken dialogue system?`,
+            options: [
+              String.raw`To increase the sample rate from $16\text{ kHz}$ to $48\text{ kHz}$`,
+              String.raw`Because the model continuously listens while speaking; without AEC, its own speaker output enters the microphone and causes false self-interruptions`,
+              String.raw`To compress the KV-cache`,
+              String.raw`To translate languages automatically`
+            ],
+            answer: 1,
+            explanation: String.raw`Since a full-duplex model simultaneously processes incoming audio while generating outgoing speech, acoustic bleed from the speaker into the mic would be perceived as user speech without AEC.`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & INITIALIZATION
+    // =========================================================================
+    let state = {
+      currentModuleId: 1,
+      currentTab: 'fundamentals',
+      masteredModules: JSON.parse(localStorage.getItem('alisa_llm_mastered') || '[]'),
+      searchQuery: '',
+      tutorOpen: false,
+      chatHistory: [],
+      // Lab states
+      mathMatrix: { w11: 1.6, w12: 0.6, w21: 0.3, w22: 0.7 },
+      klConfig: { p1: 0.7, p2: 0.2, p3: 0.1, logit1: 2.2, logit2: 1.1, logit3: 0.2, temp: 1.0 },
+      bpeText: "transformers tokenize subwords into embeddings!",
+      bpeStep: 4,
+      ropePos: 12,
+      kvConfig: { layers: 80, dModel: 8192, nQ: 64, nKV: 8, seqLen: 32768, batch: 1, bytes: 2 },
+      scaleConfig: { paramsB: 70, tokensT: 2.0, h100Count: 512 },
+      loraConfig: { baseB: 8, rank: 16, alpha: 32, dpoBeta: 0.1 },
+      infConfig: { temp: 0.8, topK: 5, topP: 0.9, minP: 0.05, alpha: 0.75, gamma: 5 },
+      rvqConfig: { activeQ: 6, frameRate: 12.5, codebookK: 2048 },
+      almConfig: { paradigm: 'inner_monologue', durationSec: 60 },
+      duplexConfig: {
+        mode: 'duplex', // 'duplex' or 'cascaded'
+        frameRate: 12.5,
+        netLatencyMs: 60,
+        playing: true,
+        simTime: 0,
+        event: 'normal', // 'normal', 'backchannel', 'barge_in'
+        eventTimer: 0
+      }
+    };
+
+    let duplexAnimFrame = null;
+    let rvqAnimFrame = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      loadModule(0);
+      lucide.createIcons();
+    });
+
+    // =========================================================================
+    // 3. NAVIGATION, THEME & TOAST UTILITIES
+    // =========================================================================
+    function exportProjectHTML() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html — save it into your local repo folder!");
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      // Re-render active lab canvases so colors adapt cleanly
+      if (state.currentTab === 'lab') {
+        renderTabContent();
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleTutorDrawer() {
+      state.tutorOpen = !state.tutorOpen;
+      const drawer = document.getElementById('tutor-drawer');
+      if (state.tutorOpen) {
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function filterModules(query) {
+      state.searchQuery = query.toLowerCase().trim();
+      renderSidebar();
+    }
+
+    function toggleCurrentModuleMastery() {
+      const id = state.currentModuleId;
+      const idx = state.masteredModules.indexOf(id);
+      if (idx === -1) {
+        state.masteredModules.push(id);
+        showToast(`Module 0${id} marked as mastered!`);
+      } else {
+        state.masteredModules.splice(idx, 1);
+        showToast(`Module 0${id} unmarked.`);
+      }
+      localStorage.setItem('alisa_llm_mastered', JSON.stringify(state.masteredModules));
+      renderSidebar();
+      updateHeaderMasteryButton();
+    }
+
+    function updateHeaderMasteryButton() {
+      const btn = document.getElementById('toggle-mastery-btn');
+      const label = document.getElementById('mastery-btn-label');
+      const isMastered = state.masteredModules.includes(state.currentModuleId);
+      if (isMastered) {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 transition-all";
+        label.textContent = "Mastered";
+      } else {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 transition-all";
+        label.textContent = "Mark Mastered";
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('module-nav');
+      const count = state.masteredModules.length;
+      const pct = Math.round((count / CURRICULUM.length) * 100);
+      document.getElementById('mastery-percent').textContent = `${pct}% (${count}/${CURRICULUM.length})`;
+      document.getElementById('mastery-bar').style.width = `${pct}%`;
+
+      const filtered = CURRICULUM.filter(m =>
+        m.title.toLowerCase().includes(state.searchQuery) ||
+        m.summary.toLowerCase().includes(state.searchQuery) ||
+        m.tag.toLowerCase().includes(state.searchQuery)
+      );
+
+      nav.innerHTML = filtered.map(m => {
+        const active = m.id === state.currentModuleId;
+        const mastered = state.masteredModules.includes(m.id);
+        const isAudio = m.id >= 6;
+        return `
+          <button
+            onclick="loadModule(${m.id})"
+            class="w-full text-left p-3 rounded-xl transition-all border ${
+              active
+                ? 'bg-indigo-500/10 border-indigo-500/40 dark:bg-indigo-500/15 dark:border-indigo-400/40 shadow-xs'
+                : 'border-transparent hover:bg-slate-100 dark:hover:bg-obsidian-850'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${
+                isAudio
+                  ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
+                  : 'bg-slate-200/80 dark:bg-obsidian-800 text-slate-600 dark:text-slate-400'
+              }">${m.code} · ${m.tag}</span>
+              ${mastered ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>' : ''}
+            </div>
+            <div class="font-semibold text-xs leading-snug ${active ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200'}">
+              ${m.title}
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function loadModule(id) {
+      state.currentModuleId = id;
+      const mod = CURRICULUM.find(m => m.id === id);
+      if (!mod) return;
+
+      document.getElementById('header-module-badge').textContent = mod.code;
+      document.getElementById('header-module-title').textContent = mod.title;
+      document.getElementById('video-count-badge').textContent = mod.videos.length;
+      document.getElementById('tutor-context-label').textContent = `Context: ${mod.code} (${mod.tag})`;
+
+      // Update Tutor prompt chips
+      const chipsEl = document.getElementById('tutor-chips');
+      chipsEl.innerHTML = mod.tutorPrompts.map(p => `
+        <button
+          onclick="askTutorPrompt('${p.replace(/'/g, "\\'")}')"
+          class="text-[11px] text-left px-2.5 py-1 rounded-lg bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-700 dark:text-slate-300 transition-colors"
+        >
+          ${p}
+        </button>
+      `).join('');
+
+      updateHeaderMasteryButton();
+      renderSidebar();
+      switchTab(state.currentTab);
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    function switchTab(tabName) {
+      state.currentTab = tabName;
+      cancelAnimationFrame(duplexAnimFrame);
+      cancelAnimationFrame(rvqAnimFrame);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (isCurrent) {
+          btn.className = "tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 dark:border-cyan-400 text-indigo-600 dark:text-cyan-400 transition-colors whitespace-nowrap";
+        } else {
+          btn.className = "tab-btn flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors whitespace-nowrap";
+        }
+      });
+
+      renderTabContent();
+    }
+
+    function renderTabContent() {
+      const mod = CURRICULUM.find(m => m.id === state.currentModuleId);
+      const container = document.getElementById('tab-container');
+      if (!mod || !container) return;
+
+      if (state.currentTab === 'fundamentals') {
+        container.innerHTML = `
+          <div class="mb-6">
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${mod.summary}</p>
+          </div>
+          ${mod.fundamentals}
+        `;
+      } else if (state.currentTab === 'lab') {
+        renderInteractiveLab(mod, container);
+      } else if (state.currentTab === 'videos') {
+        renderVideoTab(mod, container);
+      } else if (state.currentTab === 'quiz') {
+        renderQuizTab(mod, container);
+      }
+
+      renderKaTeX(container);
+      lucide.createIcons();
+    }
+
+    function renderKaTeX(container) {
+      if (typeof renderMathInElement === 'function' && container) {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE LAB DISPATCHER & LAB 0 (MATH FOUNDATIONS)
+    // =========================================================================
+    function renderInteractiveLab(mod, container) {
+      switch (mod.id) {
+        case 0: return renderLab0_MathFoundations(container);
+        case 1: return renderLab1_BPE_RoPE(container);
+        case 2: return renderLab2_Attention_KV(container);
+        case 3: return renderLab3_Scaling_Memory(container);
+        case 4: return renderLab4_LoRA_DPO(container);
+        case 5: return renderLab5_Sampling_Speculative(container);
+        case 6: return renderLab6_RVQ_AudioCodec(container);
+        case 7: return renderLab7_ALM_Comparator(container);
+        case 8: return renderLab8_FullDuplex_Timeline(container);
+      }
+    }
+
+    // --- LAB 0: 2D Linear Transformation & SVD Geometry + Information Theory ---
+    function renderLab0_MathFoundations(container) {
+      const m = state.mathMatrix;
+      const kl = state.klConfig;
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Lab 0A: 2D Matrix Transformation & SVD Geometry -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 0A: Linear Map $W \\in \\mathbb{R}^{2 \\times 2}$ & SVD Singular Value Ellipse</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Adjust matrix entries to see how $W$ maps the unit circle into an ellipse with semi-axes $\\sigma_1 u_1$ and $\\sigma_2 u_2$.</p>
+              </div>
+              <button onclick="state.mathMatrix={w11:1.6,w12:0.6,w21:0.3,w22:0.7}; renderLab0_MathFoundations(document.getElementById('tab-container')); renderKaTeX(document.getElementById('tab-container'));" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200">
+                Reset Matrix
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>$W_{1,1}$</span><strong class="font-mono text-indigo-500" id="m-w11">${m.w11.toFixed(2)}</strong></label>
+                <input type="range" min="-2.0" max="2.0" step="0.1" value="${m.w11}" oninput="state.mathMatrix.w11=+this.value; drawSVDCanvas();" class="w-full accent-indigo-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>$W_{1,2}$</span><strong class="font-mono text-indigo-500" id="m-w12">${m.w12.toFixed(2)}</strong></label>
+                <input type="range" min="-2.0" max="2.0" step="0.1" value="${m.w12}" oninput="state.mathMatrix.w12=+this.value; drawSVDCanvas();" class="w-full accent-indigo-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>$W_{2,1}$</span><strong class="font-mono text-cyan-500" id="m-w21">${m.w21.toFixed(2)}</strong></label>
+                <input type="range" min="-2.0" max="2.0" step="0.1" value="${m.w21}" oninput="state.mathMatrix.w21=+this.value; drawSVDCanvas();" class="w-full accent-cyan-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>$W_{2,2}$</span><strong class="font-mono text-cyan-500" id="m-w22">${m.w22.toFixed(2)}</strong></label>
+                <input type="range" min="-2.0" max="2.0" step="0.1" value="${m.w22}" oninput="state.mathMatrix.w22=+this.value; drawSVDCanvas();" class="w-full accent-cyan-500">
+              </div>
+            </div>
+
+            <canvas id="svd-canvas" class="w-full h-56 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+            <div id="svd-metrics" class="grid sm:grid-cols-3 gap-3 text-xs font-mono"></div>
+          </div>
+
+          <!-- Lab 0B: Information Theory, Cross-Entropy & Forward vs Reverse KL -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div>
+              <h3 class="font-bold text-base text-emerald-600 dark:text-emerald-400">Lab 0B: Shannon Entropy, Perplexity & Forward vs. Reverse KL Divergence</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Adjust model logits $z_1, z_2, z_3$ and temperature $T$ against a fixed target distribution $P = [0.70, 0.20, 0.10]$.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>Logit $z_1$ ($P_1=0.70$)</span><strong class="font-mono text-indigo-500" id="kl-z1">${kl.logit1.toFixed(1)}</strong></label>
+                <input type="range" min="-2.0" max="5.0" step="0.1" value="${kl.logit1}" oninput="state.klConfig.logit1=+this.value; updateKLLab();" class="w-full accent-indigo-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>Logit $z_2$ ($P_2=0.20$)</span><strong class="font-mono text-cyan-500" id="kl-z2">${kl.logit2.toFixed(1)}</strong></label>
+                <input type="range" min="-2.0" max="5.0" step="0.1" value="${kl.logit2}" oninput="state.klConfig.logit2=+this.value; updateKLLab();" class="w-full accent-cyan-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>Logit $z_3$ ($P_3=0.10$)</span><strong class="font-mono text-emerald-500" id="kl-z3">${kl.logit3.toFixed(1)}</strong></label>
+                <input type="range" min="-2.0" max="5.0" step="0.1" value="${kl.logit3}" oninput="state.klConfig.logit3=+this.value; updateKLLab();" class="w-full accent-emerald-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+                <label class="flex justify-between mb-1"><span>Softmax Temp $T$</span><strong class="font-mono text-amber-500" id="kl-temp">${kl.temp.toFixed(1)}</strong></label>
+                <input type="range" min="0.2" max="2.5" step="0.1" value="${kl.temp}" oninput="state.klConfig.temp=+this.value; updateKLLab();" class="w-full accent-amber-500">
+              </div>
+            </div>
+
+            <div id="kl-bars" class="space-y-2"></div>
+            <div id="kl-metrics" class="grid sm:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+      `;
+      drawSVDCanvas();
+      updateKLLab();
+    }
+
+    function drawSVDCanvas() {
+      const m = state.mathMatrix;
+      const el11 = document.getElementById('m-w11');
+      if (el11) {
+        el11.textContent = m.w11.toFixed(2);
+        document.getElementById('m-w12').textContent = m.w12.toFixed(2);
+        document.getElementById('m-w21').textContent = m.w21.toFixed(2);
+        document.getElementById('m-w22').textContent = m.w22.toFixed(2);
+      }
+
+      const canvas = document.getElementById('svd-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = Math.min(w, h) * 0.22;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Axes
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+      ctx.stroke();
+
+      // Unit Circle
+      ctx.strokeStyle = '#475569';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Mapped Ellipse W * [cos t, sin t]
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let maxNorm = 0;
+      let minNorm = Infinity;
+      let maxVec = [0, 0];
+      let minVec = [0, 0];
+
+      for (let i = 0; i <= 180; i++) {
+        const theta = (i / 180) * Math.PI * 2;
+        const x = Math.cos(theta);
+        const y = Math.sin(theta);
+        const tx = m.w11 * x + m.w12 * y;
+        const ty = m.w21 * x + m.w22 * y;
+        const norm = Math.hypot(tx, ty);
+        if (norm > maxNorm) { maxNorm = norm; maxVec = [tx, ty]; }
+        if (norm < minNorm) { minNorm = norm; minVec = [tx, ty]; }
+        const px = cx + tx * scale;
+        const py = cy - ty * scale;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw Principal Semi-Axis sigma_1 * u_1
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + maxVec[0] * scale, cy - maxVec[1] * scale);
+      ctx.stroke();
+
+      // Draw Secondary Semi-Axis sigma_2 * u_2
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + minVec[0] * scale, cy - minVec[1] * scale);
+      ctx.stroke();
+
+      const det = m.w11 * m.w22 - m.w12 * m.w21;
+      const cond = minNorm > 1e-3 ? (maxNorm / minNorm).toFixed(2) : '∞ (Rank-1)';
+
+      const metricsEl = document.getElementById('svd-metrics');
+      if (metricsEl) {
+        metricsEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+            <span class="text-slate-500 block">Spectral Norm σ₁ = ||W||₂</span>
+            <strong class="text-indigo-500 text-sm">${maxNorm.toFixed(3)}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <span class="text-slate-500 block">Min Singular Value σ₂</span>
+            <strong class="text-emerald-500 text-sm">${minNorm.toFixed(3)}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+            <span class="text-slate-500 block">Condition κ(W) & det(W)</span>
+            <strong class="text-cyan-500 text-sm">κ=${cond} · det=${det.toFixed(2)}</strong>
+          </div>
+        `;
+      }
+    }
+
+    function updateKLLab() {
+      const kl = state.klConfig;
+      const z1El = document.getElementById('kl-z1');
+      if (z1El) {
+        z1El.textContent = kl.logit1.toFixed(1);
+        document.getElementById('kl-z2').textContent = kl.logit2.toFixed(1);
+        document.getElementById('kl-z3').textContent = kl.logit3.toFixed(1);
+        document.getElementById('kl-temp').textContent = kl.temp.toFixed(1);
+      }
+
+      const P = [kl.p1, kl.p2, kl.p3];
+      const logits = [kl.logit1, kl.logit2, kl.logit3];
+      const exps = logits.map(z => Math.exp(z / kl.temp));
+      const sumExp = exps.reduce((a, b) => a + b, 0);
+      const Q = exps.map(e => Math.max(1e-7, e / sumExp));
+
+      let entropyP = 0;
+      let crossEntropy = 0;
+      let forwardKL = 0;
+      let reverseKL = 0;
+
+      for (let i = 0; i < 3; i++) {
+        entropyP += -P[i] * Math.log(P[i]);
+        crossEntropy += -P[i] * Math.log(Q[i]);
+        forwardKL += P[i] * Math.log(P[i] / Q[i]);
+        reverseKL += Q[i] * Math.log(Q[i] / P[i]);
+      }
+      const ppl = Math.exp(crossEntropy);
+
+      const barsEl = document.getElementById('kl-bars');
+      if (barsEl) {
+        barsEl.innerHTML = ['Token A', 'Token B', 'Token C'].map((name, i) => `
+          <div class="grid grid-cols-12 items-center gap-2 text-xs font-mono">
+            <span class="col-span-2 font-semibold">${name}</span>
+            <div class="col-span-5 flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 w-8">P:${(P[i]*100).toFixed(0)}%</span>
+              <div class="flex-1 h-3 rounded bg-slate-200 dark:bg-obsidian-850 overflow-hidden">
+                <div class="h-full bg-slate-500" style="width:${P[i]*100}%"></div>
+              </div>
+            </div>
+            <div class="col-span-5 flex items-center gap-2">
+              <span class="text-[10px] text-cyan-500 w-10">Q:${(Q[i]*100).toFixed(0)}%</span>
+              <div class="flex-1 h-3 rounded bg-slate-200 dark:bg-obsidian-850 overflow-hidden">
+                <div class="h-full bg-cyan-500 transition-all duration-150" style="width:${Q[i]*100}%"></div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('kl-metrics').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">Cross-Entropy H(P, Q)</div>
+          <div class="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">${crossEntropy.toFixed(3)} nats</div>
+          <div class="text-[10px] font-mono text-slate-500">Entropy H(P) = ${entropyP.toFixed(3)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">Perplexity (exp H)</div>
+          <div class="text-lg font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">${ppl.toFixed(2)}</div>
+          <div class="text-[10px] font-mono text-slate-500">Effective branching factor</div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-[11px] text-slate-500">Forward KL: D_KL(P || Q)</div>
+          <div class="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">${forwardKL.toFixed(3)}</div>
+          <div class="text-[10px] font-mono text-slate-500">Mass-covering (Pre-train)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-[11px] text-slate-500">Reverse KL: D_KL(Q || P)</div>
+          <div class="text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${reverseKL.toFixed(3)}</div>
+          <div class="text-[10px] font-mono text-slate-500">Mode-seeking (RLHF/DPO)</div>
+        </div>
+      `;
+    }
+
+    // --- LAB 1: Live BPE Tokenizer & 2D RoPE Rotation Visualizer ---
+    function renderLab1_BPE_RoPE(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- BPE Merge Stepper -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 1A: Byte-Pair Encoding (BPE) Subword Merge Stepper</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Type any text and step through iterative frequency merges to observe token count and fertility.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="stepBPE(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200">− Undo Merge</button>
+                <button onclick="stepBPE(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ Merge Top Pair</button>
+              </div>
+            </div>
+            <input
+              type="text"
+              value="${escapeHtml(state.bpeText)}"
+              oninput="state.bpeText = this.value; updateBPEDisplay();"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700"
+            />
+            <div id="bpe-tokens-view" class="flex flex-wrap gap-1.5 min-h-[44px] p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800"></div>
+            <div id="bpe-stats" class="text-xs font-mono text-slate-500 dark:text-slate-400 flex flex-wrap gap-4"></div>
+          </div>
+
+          <!-- 2D RoPE Complex Plane Visualizer -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-cyan-600 dark:text-cyan-400">Lab 1B: Rotary Position Embedding (RoPE) Complex Plane Rotation</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Scrub token position $m$ to inspect $R_{\Theta,m}q$ across high-frequency ($i=1$) vs. low-frequency ($i=d/2$) dimension pairs.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="text-xs font-mono">Pos $m$: <strong id="rope-pos-label" class="text-cyan-500">${state.ropePos}</strong></label>
+                <input type="range" min="0" max="64" value="${state.ropePos}" oninput="state.ropePos = +this.value; drawRoPECanvas();" class="w-32 sm:w-44 accent-cyan-500">
+              </div>
+            </div>
+            <canvas id="rope-canvas" class="w-full h-56 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+          </div>
+        </div>
+      `;
+      updateBPEDisplay();
+      drawRoPECanvas();
+    }
+
+    function stepBPE(delta) {
+      state.bpeStep = Math.max(0, Math.min(12, state.bpeStep + delta));
+      updateBPEDisplay();
+    }
+
+    function updateBPEDisplay() {
+      const commonMerges = [
+        ['t', 'h'], ['i', 'n'], ['e', 'r'], ['t', 'o'], ['o', 'n'],
+        ['th', 'e'], ['in', 'g'], ['to', 'k'], ['en', 's'], ['s', 'u'], ['b', 'w'], ['ed', 'd']
+      ];
+      let tokens = Array.from(state.bpeText);
+      const activeMerges = commonMerges.slice(0, state.bpeStep);
+
+      for (const [a, b] of activeMerges) {
+        const next = [];
+        let i = 0;
+        while (i < tokens.length) {
+          if (i < tokens.length - 1 && tokens[i] === a && tokens[i + 1] === b) {
+            next.push(a + b);
+            i += 2;
+          } else {
+            next.push(tokens[i]);
+            i += 1;
+          }
+        }
+        tokens = next;
+      }
+
+      const colors = [
+        'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
+        'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
+        'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+      ];
+
+      const view = document.getElementById('bpe-tokens-view');
+      if (!view) return;
+      view.innerHTML = tokens.map((t, idx) => `
+        <span class="px-2 py-1 rounded-md border font-mono text-xs ${colors[idx % colors.length]}">${t === ' ' ? '␣' : escapeHtml(t)}</span>
+      `).join('');
+
+      const wordCount = Math.max(1, state.bpeText.trim().split(/\s+/).length);
+      const fertility = (tokens.length / wordCount).toFixed(2);
+      document.getElementById('bpe-stats').innerHTML = `
+        <span>Merge Depth: <strong>${state.bpeStep}/12</strong></span>
+        <span>Total Tokens: <strong>${tokens.length}</strong> (from ${state.bpeText.length} UTF-8 bytes)</span>
+        <span>Token Fertility: <strong>${fertility} tok/word</strong></span>
+      `;
+    }
+
+    function drawRoPECanvas() {
+      const label = document.getElementById('rope-pos-label');
+      if (label) label.textContent = state.ropePos;
+      const canvas = document.getElementById('rope-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const panels = [
+        { title: "Fast Subspace (i=1, θ=1.0 rad/tok)", theta: 0.45, color: "#6366f1", cx: w * 0.25 },
+        { title: "Slow Subspace (i=32, θ=0.04 rad/tok)", theta: 0.04, color: "#06b6d4", cx: w * 0.75 }
+      ];
+
+      panels.forEach(p => {
+        const cy = h * 0.54;
+        const r = Math.min(w * 0.16, h * 0.34);
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Reference Key vector at position n = 0
+        ctx.strokeStyle = "#475569";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p.cx, cy);
+        ctx.lineTo(p.cx + r, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rotated Query vector at position m
+        const angle = -state.ropePos * p.theta;
+        const qx = p.cx + r * Math.cos(angle);
+        const qy = cy + r * Math.sin(angle);
+
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p.cx, cy);
+        ctx.lineTo(qx, qy);
+        ctx.stroke();
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(qx, qy, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(p.title, p.cx, 22);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText(`cos(mθ) = ${Math.cos(state.ropePos * p.theta).toFixed(3)}`, p.cx, h - 10);
+      });
+    }
+
+    // --- LAB 2: KV-Cache Memory & GQA Calculator ---
+    function renderLab2_Attention_KV(container) {
+      const k = state.kvConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 2: GQA Topology & GPU HBM KV-Cache Footprint Calculator</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Configure transformer dimensions (defaults: Llama-3 70B architecture) to compute exact KV-cache VRAM and GQA compression.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Layers ($L$)</span><strong class="font-mono text-indigo-500" id="kv-l-val">${k.layers}</strong></label>
+              <input type="range" min="12" max="128" step="4" value="${k.layers}" oninput="state.kvConfig.layers=+this.value; updateKVLab();" class="w-full accent-indigo-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Query Heads ($n_q$)</span><strong class="font-mono text-indigo-500" id="kv-nq-val">${k.nQ}</strong></label>
+              <input type="range" min="8" max="128" step="8" value="${k.nQ}" oninput="state.kvConfig.nQ=+this.value; updateKVLab();" class="w-full accent-indigo-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>KV Heads ($n_{kv}$)</span><strong class="font-mono text-cyan-500" id="kv-nkv-val">${k.nKV}</strong></label>
+              <input type="range" min="1" max="64" step="1" value="${k.nKV}" oninput="state.kvConfig.nKV=+this.value; updateKVLab();" class="w-full accent-cyan-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Context Length ($S$)</span><strong class="font-mono text-emerald-500" id="kv-s-val">${k.seqLen.toLocaleString()}</strong></label>
+              <input type="range" min="2048" max="131072" step="2048" value="${k.seqLen}" oninput="state.kvConfig.seqLen=+this.value; updateKVLab();" class="w-full accent-emerald-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Batch Size ($B$)</span><strong class="font-mono text-amber-500" id="kv-b-val">${k.batch}</strong></label>
+              <input type="range" min="1" max="64" step="1" value="${k.batch}" oninput="state.kvConfig.batch=+this.value; updateKVLab();" class="w-full accent-amber-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>KV Precision</span><strong class="font-mono text-indigo-500" id="kv-p-val">${k.bytes === 2 ? 'FP16/BF16 (2B)' : 'FP8/INT8 (1B)'}</strong></label>
+              <select onchange="state.kvConfig.bytes=+this.value; updateKVLab();" class="w-full mt-1 p-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-mono">
+                <option value="2" ${k.bytes === 2 ? 'selected' : ''}>FP16 / BF16 (2 Bytes)</option>
+                <option value="1" ${k.bytes === 1 ? 'selected' : ''}>FP8 / INT8 (1 Byte)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="kv-results" class="grid sm:grid-cols-3 gap-4 pt-2"></div>
+        </div>
+      `;
+      updateKVLab();
+    }
+
+    function updateKVLab() {
+      const k = state.kvConfig;
+      if (k.nKV > k.nQ) k.nKV = k.nQ;
+      const dHead = 128;
+      const bytesTotal = 2 * k.batch * k.seqLen * k.layers * (k.nKV * dHead) * k.bytes;
+      const gbTotal = bytesTotal / (1024 ** 3);
+      const perTokenMB = (2 * k.layers * k.nKV * dHead * k.bytes) / (1024 ** 2);
+      const compressionRatio = (k.nQ / k.nKV).toFixed(1);
+
+      document.getElementById('kv-l-val').textContent = k.layers;
+      document.getElementById('kv-nq-val').textContent = k.nQ;
+      document.getElementById('kv-nkv-val').textContent = k.nKV;
+      document.getElementById('kv-s-val').textContent = k.seqLen.toLocaleString();
+      document.getElementById('kv-b-val').textContent = k.batch;
+      document.getElementById('kv-p-val').textContent = k.bytes === 2 ? 'FP16/BF16 (2B)' : 'FP8/INT8 (1B)';
+
+      const modeName = k.nKV === k.nQ ? 'Standard MHA' : (k.nKV === 1 ? 'Multi-Query (MQA)' : `GQA (${compressionRatio}x savings)`);
+      document.getElementById('kv-results').innerHTML = `
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Total KV-Cache VRAM</div>
+          <div class="text-2xl font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-1">${gbTotal.toFixed(2)} GB</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${perTokenMB.toFixed(3)} MB / token</div>
+        </div>
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Attention Topology</div>
+          <div class="text-xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${modeName}</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${k.nQ} Q-heads : ${k.nKV} KV-heads</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-xs text-slate-500 dark:text-slate-400">H100 (80GB) KV Headroom</div>
+          <div class="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">${gbTotal < 80 ? 'Fits Single H100' : `${Math.ceil(gbTotal / 80)}x H100s needed`}</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">Excludes model weights</div>
+        </div>
+      `;
+    }
+
+    // --- LAB 3: Chinchilla Scaling & Cluster Compute Simulator ---
+    function renderLab3_Scaling_Memory(container) {
+      const s = state.scaleConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 3: Chinchilla Scaling & H100 Training Cluster Simulator</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Estimate total FLOPs ($C \approx 6ND$), static AdamW memory, and wall-clock training days at 45% Model FLOPs Utilization (MFU).</p>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Parameters ($N$)</span><strong class="font-mono text-indigo-500" id="sc-n-val">${s.paramsB}B</strong></label>
+              <input type="range" min="1" max="405" step="1" value="${s.paramsB}" oninput="state.scaleConfig.paramsB=+this.value; updateScaleLab();" class="w-full accent-indigo-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Training Tokens ($D$)</span><strong class="font-mono text-cyan-500" id="sc-d-val">${s.tokensT}T</strong></label>
+              <input type="range" min="0.1" max="15" step="0.1" value="${s.tokensT}" oninput="state.scaleConfig.tokensT=+this.value; updateScaleLab();" class="w-full accent-cyan-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>H100 GPUs (989 TF BF16)</span><strong class="font-mono text-emerald-500" id="sc-g-val">${s.h100Count}</strong></label>
+              <input type="range" min="8" max="4096" step="8" value="${s.h100Count}" oninput="state.scaleConfig.h100Count=+this.value; updateScaleLab();" class="w-full accent-emerald-500">
+            </div>
+          </div>
+          <div id="scale-output" class="grid sm:grid-cols-3 gap-4"></div>
+        </div>
+      `;
+      updateScaleLab();
+    }
+
+    function updateScaleLab() {
+      const s = state.scaleConfig;
+      const totalFlops = 6 * (s.paramsB * 1e9) * (s.tokensT * 1e12);
+      const staticMemGB = (s.paramsB * 1e9 * 16) / (1024 ** 3);
+      const h100EffectiveFlopsPerSec = 989e12 * 0.45 * s.h100Count;
+      const trainDays = totalFlops / (h100EffectiveFlopsPerSec * 86400);
+      const ratio = ((s.tokensT * 1e12) / (s.paramsB * 1e9)).toFixed(1);
+
+      document.getElementById('sc-n-val').textContent = `${s.paramsB}B`;
+      document.getElementById('sc-d-val').textContent = `${s.tokensT.toFixed(1)}T`;
+      document.getElementById('sc-g-val').textContent = s.h100Count;
+
+      document.getElementById('scale-output').innerHTML = `
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-xs text-slate-500">Total Training Compute</div>
+          <div class="text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-1">${totalFlops.toExponential(2)} FLOPs</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">Ratio: ${ratio} tokens/param</div>
+        </div>
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500">AdamW Static Model States</div>
+          <div class="text-xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${staticMemGB.toFixed(1)} GB</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">Min ${Math.ceil(staticMemGB / 80)} H100s w/ ZeRO-3</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-xs text-slate-500">Est. Wall-Clock Time (45% MFU)</div>
+          <div class="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">${trainDays.toFixed(1)} Days</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${(trainDays * 24).toFixed(0)} GPU-cluster hours</div>
+        </div>
+      `;
+    }
+
+    // --- LAB 4: LoRA Rank & DPO Loss Explorer ---
+    function renderLab4_LoRA_DPO(container) {
+      const l = state.loraConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 4: LoRA Rank Compression & DPO Implicit Reward Margin</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Adjust LoRA rank $r$ and DPO temperature $\\beta$ to see trainable parameter efficiency and preference loss curvature.</p>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Base Model Size</span><strong class="font-mono text-indigo-500" id="lr-b-val">${l.baseB}B</strong></label>
+              <input type="range" min="3" max="70" step="1" value="${l.baseB}" oninput="state.loraConfig.baseB=+this.value; updateLoRALab();" class="w-full accent-indigo-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>LoRA Rank (r)</span><strong class="font-mono text-cyan-500" id="lr-r-val">${l.rank}</strong></label>
+              <input type="range" min="4" max="128" step="4" value="${l.rank}" oninput="state.loraConfig.rank=+this.value; updateLoRALab();" class="w-full accent-cyan-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>DPO Beta ($\\beta$)</span><strong class="font-mono text-emerald-500" id="lr-beta-val">${l.dpoBeta}</strong></label>
+              <input type="range" min="0.05" max="0.5" step="0.05" value="${l.dpoBeta}" oninput="state.loraConfig.dpoBeta=+this.value; updateLoRALab();" class="w-full accent-emerald-500">
+            </div>
+          </div>
+          <div id="lora-output" class="grid sm:grid-cols-3 gap-4"></div>
+        </div>
+      `;
+      updateLoRALab();
+    }
+
+    function updateLoRALab() {
+      const l = state.loraConfig;
+      // Approximate all-linear LoRA trainable params (~0.06% per rank=8 on 8B)
+      const trainableM = (l.baseB * 1000) * (l.rank / 4096) * 2.2;
+      const pct = (trainableM / (l.baseB * 1000)) * 100;
+      const qloraVramGB = (l.baseB * 0.55) + (trainableM * 16 / 1024) + 2.5;
+      // DPO loss when log-ratio margin (chosen - rejected) = +2.0
+      const margin = 2.0;
+      const dpoLoss = -Math.log(1 / (1 + Math.exp(-l.dpoBeta * margin)));
+
+      document.getElementById('lr-b-val').textContent = `${l.baseB}B`;
+      document.getElementById('lr-r-val').textContent = l.rank;
+      document.getElementById('lr-beta-val').textContent = l.dpoBeta.toFixed(2);
+
+      document.getElementById('lora-output').innerHTML = `
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-xs text-slate-500">Trainable LoRA Parameters</div>
+          <div class="text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-1">${trainableM.toFixed(1)}M (${pct.toFixed(2)}%)</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">All linear projections targeted</div>
+        </div>
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500">Est. QLoRA (NF4) Training VRAM</div>
+          <div class="text-xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${qloraVramGB.toFixed(1)} GB</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">vs ${(l.baseB * 16).toFixed(0)} GB Full-FT</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-xs text-slate-500">DPO Loss (at Δlogπ = +2.0)</div>
+          <div class="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">${dpoLoss.toFixed(3)}</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">KL penalty weight β = ${l.dpoBeta.toFixed(2)}</div>
+        </div>
+      `;
+    }
+
+    // --- LAB 5: Token Sampling & Speculative Decoding ---
+    function renderLab5_Sampling_Speculative(container) {
+      const inf = state.infConfig;
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 5A: Temperature, Top-K & Top-P Logit Distribution Filter</h3>
+            <div class="grid sm:grid-cols-3 gap-4 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
+                <label class="flex justify-between mb-1"><span>Temperature (T)</span><strong class="font-mono text-indigo-500" id="inf-t-val">${inf.temp}</strong></label>
+                <input type="range" min="0.1" max="2.0" step="0.1" value="${inf.temp}" oninput="state.infConfig.temp=+this.value; updateSamplingLab();" class="w-full accent-indigo-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
+                <label class="flex justify-between mb-1"><span>Top-K</span><strong class="font-mono text-cyan-500" id="inf-k-val">${inf.topK}</strong></label>
+                <input type="range" min="1" max="6" step="1" value="${inf.topK}" oninput="state.infConfig.topK=+this.value; updateSamplingLab();" class="w-full accent-cyan-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
+                <label class="flex justify-between mb-1"><span>Top-P (Nucleus)</span><strong class="font-mono text-emerald-500" id="inf-p-val">${inf.topP}</strong></label>
+                <input type="range" min="0.2" max="1.0" step="0.05" value="${inf.topP}" oninput="state.infConfig.topP=+this.value; updateSamplingLab();" class="w-full accent-emerald-500">
+              </div>
+            </div>
+            <div id="sampling-bars" class="space-y-2 pt-2"></div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-bold text-base text-cyan-600 dark:text-cyan-400">Lab 5B: Speculative Decoding Acceptance Speedup</h3>
+            <div class="grid sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
+                <label class="flex justify-between mb-1"><span>Draft Acceptance Rate ($\\alpha$)</span><strong class="font-mono text-cyan-500" id="spec-a-val">${inf.alpha}</strong></label>
+                <input type="range" min="0.1" max="0.95" step="0.05" value="${inf.alpha}" oninput="state.infConfig.alpha=+this.value; updateSpecLab();" class="w-full accent-cyan-500">
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850">
+                <label class="flex justify-between mb-1"><span>Lookahead Draft Tokens ($\\gamma$)</span><strong class="font-mono text-emerald-500" id="spec-g-val">${inf.gamma}</strong></label>
+                <input type="range" min="1" max="10" step="1" value="${inf.gamma}" oninput="state.infConfig.gamma=+this.value; updateSpecLab();" class="w-full accent-emerald-500">
+              </div>
+            </div>
+            <div id="spec-output" class="grid sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      `;
+      updateSamplingLab();
+      updateSpecLab();
+    }
+
+    function updateSamplingLab() {
+      const inf = state.infConfig;
+      document.getElementById('inf-t-val').textContent = inf.temp.toFixed(1);
+      document.getElementById('inf-k-val').textContent = inf.topK;
+      document.getElementById('inf-p-val').textContent = inf.topP.toFixed(2);
+
+      const candidates = [
+        { token: '"attention"', logit: 4.8 },
+        { token: '"memory"', logit: 3.9 },
+        { token: '"routing"', logit: 3.1 },
+        { token: '"latency"', logit: 2.4 },
+        { token: '"kernel"', logit: 1.7 },
+        { token: '"banana"', logit: 0.4 }
+      ];
+
+      const scaled = candidates.map(c => ({ ...c, exp: Math.exp(c.logit / inf.temp) }));
+      const sumExp = scaled.reduce((a, b) => a + b.exp, 0);
+      let cumProb = 0;
+
+      const rows = scaled.map((c, idx) => {
+        const prob = c.exp / sumExp;
+        const passK = idx < inf.topK;
+        const passP = cumProb < inf.topP || idx === 0;
+        cumProb += prob;
+        const active = passK && passP;
+        return `
+          <div class="flex items-center gap-3 text-xs font-mono ${active ? '' : 'opacity-35'}">
+            <span class="w-24 truncate font-semibold">${c.token}</span>
+            <div class="flex-1 h-5 rounded-lg bg-slate-100 dark:bg-obsidian-850 overflow-hidden">
+              <div class="h-full ${active ? 'bg-indigo-500' : 'bg-slate-400'} transition-all duration-200" style="width: ${(prob * 100).toFixed(1)}%"></div>
+            </div>
+            <span class="w-16 text-right">${(prob * 100).toFixed(1)}%</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('sampling-bars').innerHTML = rows;
+    }
+
+    function updateSpecLab() {
+      const { alpha, gamma } = state.infConfig;
+      document.getElementById('spec-a-val').textContent = alpha.toFixed(2);
+      document.getElementById('spec-g-val').textContent = gamma;
+      const expectedTokens = (1 - Math.pow(alpha, gamma + 1)) / (1 - alpha);
+      // Assume draft model costs 0.08x of target model per token
+      const effectiveSpeedup = expectedTokens / (1 + 0.08 * gamma);
+      document.getElementById('spec-output').innerHTML = `
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500">Expected Accepted Tokens / Step</div>
+          <div class="text-xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${expectedTokens.toFixed(2)} tokens</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-xs text-slate-500">Net Wall-Clock Decode Speedup</div>
+          <div class="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">${effectiveSpeedup.toFixed(2)}x</div>
+        </div>
+      `;
+    }
+
+    // --- LAB 6: RVQ & Neural Audio Codec Reconstructor ---
+    function renderLab6_RVQ_AudioCodec(container) {
+      const r = state.rvqConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-cyan-600 dark:text-cyan-400">Lab 6: Residual Vector Quantization (RVQ) & Codec Fidelity Explorer</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Toggle active RVQ codebooks ($q_1 \dots q_8$) to observe semantic-to-acoustic waveform reconstruction and compute exact bitrate.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Active RVQ Layers ($N_q$)</span><strong class="font-mono text-cyan-500" id="rvq-q-val">${r.activeQ} / 8</strong></label>
+              <input type="range" min="1" max="8" step="1" value="${r.activeQ}" oninput="state.rvqConfig.activeQ=+this.value; updateRVQLab();" class="w-full accent-cyan-500">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Codec Frame Rate ($f_s$)</span><strong class="font-mono text-indigo-500" id="rvq-f-val">${r.frameRate} Hz</strong></label>
+              <select onchange="state.rvqConfig.frameRate=+this.value; updateRVQLab();" class="w-full mt-1 p-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-mono">
+                <option value="12.5" ${r.frameRate===12.5?'selected':''}>12.5 Hz (Mimi / 80ms frame)</option>
+                <option value="50" ${r.frameRate===50?'selected':''}>50.0 Hz (SpeechTokenizer / 20ms)</option>
+                <option value="75" ${r.frameRate===75?'selected':''}>75.0 Hz (EnCodec / 13.3ms)</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Codebook Size ($K$)</span><strong class="font-mono text-emerald-500" id="rvq-k-val">${r.codebookK}</strong></label>
+              <select onchange="state.rvqConfig.codebookK=+this.value; updateRVQLab();" class="w-full mt-1 p-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-mono">
+                <option value="1024" ${r.codebookK===1024?'selected':''}>1024 (10 bits/token)</option>
+                <option value="2048" ${r.codebookK===2048?'selected':''}>2048 (11 bits/token)</option>
+                <option value="4096" ${r.codebookK===4096?'selected':''}>4096 (12 bits/token)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visual Codebook Stack Pills -->
+          <div id="rvq-codebook-pills" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+
+          <!-- Real-Time Waveform Reconstruction Canvas -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold">Waveform Reconstruction: Original Speech (Dashed) vs. Quantized $\\hat{z}_q$ (Solid)</span>
+              <span id="rvq-stage-desc" class="font-mono text-cyan-600 dark:text-cyan-400"></span>
+            </div>
+            <canvas id="rvq-canvas" class="w-full h-48 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+          </div>
+
+          <div id="rvq-metrics" class="grid sm:grid-cols-3 gap-4"></div>
+        </div>
+      `;
+      updateRVQLab();
+      animateRVQCanvas();
+    }
+
+    function updateRVQLab() {
+      const r = state.rvqConfig;
+      const bitsPerToken = Math.log2(r.codebookK);
+      const bps = r.frameRate * r.activeQ * bitsPerToken;
+      const tokensPerSec = r.frameRate * r.activeQ;
+
+      document.getElementById('rvq-q-val').textContent = `${r.activeQ} / 8`;
+      document.getElementById('rvq-f-val').textContent = `${r.frameRate} Hz`;
+      document.getElementById('rvq-k-val').textContent = r.codebookK;
+
+      const stageLabels = [
+        "q₁ only: Intelligible phonetic envelope, robotic timbre",
+        "q₁–q₂: Basic pitch contour & voiced/unvoiced contrast",
+        "q₁–q₃: Speaker gender & coarse formant resonance",
+        "q₁–q₄: Natural prosody & mid-band clarity",
+        "q₁–q₅: Rich speaker identity & emotional inflection",
+        "q₁–q₆: High-fidelity speech with crisp consonants",
+        "q₁–q₇: Near-transparent studio harmonic detail",
+        "q₁–q₈: Full acoustic bandwidth & room ambience"
+      ];
+      document.getElementById('rvq-stage-desc').textContent = stageLabels[r.activeQ - 1];
+
+      let pills = '';
+      for (let i = 1; i <= 8; i++) {
+        const active = i <= r.activeQ;
+        const role = i === 1 ? 'Semantic' : `Acoustic ${i}`;
+        pills += `
+          <button onclick="state.rvqConfig.activeQ=${i}; updateRVQLab();" class="p-2 rounded-xl border text-center transition-all ${
+            active
+              ? (i === 1 ? 'bg-indigo-500/20 border-indigo-500 text-indigo-400' : 'bg-cyan-500/20 border-cyan-500 text-cyan-300')
+              : 'bg-slate-100 dark:bg-obsidian-850 border-slate-200 dark:border-slate-800 opacity-40'
+          }">
+            <div class="font-mono font-bold text-xs">q_${i}</div>
+            <div class="text-[9px] mt-0.5">${role}</div>
+          </button>
+        `;
+      }
+      document.getElementById('rvq-codebook-pills').innerHTML = pills;
+
+      document.getElementById('rvq-metrics').innerHTML = `
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500">Codec Bitrate</div>
+          <div class="text-xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${(bps / 1000).toFixed(2)} kbps</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${bps.toFixed(0)} bits/sec</div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-xs text-slate-500">Total Audio Tokens / Sec</div>
+          <div class="text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-1">${tokensPerSec.toFixed(1)} tok/s</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${(tokensPerSec * 60).toFixed(0)} tokens / min</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-xs text-slate-500">Compression vs 24kHz PCM</div>
+          <div class="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">${(384000 / bps).toFixed(0)}x</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">Raw 16-bit PCM = 384 kbps</div>
+        </div>
+      `;
+    }
+
+    function animateRVQCanvas() {
+      const canvas = document.getElementById('rvq-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+      const mid = h / 2;
+      const t = performance.now() * 0.002;
+      const q = state.rvqConfig.activeQ;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Helper: target rich speech-like harmonic signal
+      const targetWave = (x) => {
+        const env = Math.sin((x / w) * Math.PI);
+        return env * (
+          0.45 * Math.sin(x * 0.035 + t) +
+          0.25 * Math.sin(x * 0.09 - t * 1.4) +
+          0.15 * Math.sin(x * 0.21 + t * 2.1) +
+          0.10 * Math.cos(x * 0.45 - t * 3.0)
+        );
+      };
+
+      // Draw Target Original Signal (Dashed Slate)
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let x = 0; x < w; x += 2) {
+        const y = mid + targetWave(x) * (h * 0.42);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Reconstructed RVQ Signal (Solid Cyan)
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const stepSize = Math.max(2, Math.round(22 / q));
+      for (let x = 0; x < w; x += 2) {
+        const qx = Math.floor(x / stepSize) * stepSize;
+        const env = Math.sin((qx / w) * Math.PI);
+        let val = 0.45 * Math.sin(qx * 0.035 + t);
+        if (q >= 2) val += 0.25 * Math.sin(qx * 0.09 - t * 1.4);
+        if (q >= 4) val += 0.15 * Math.sin(qx * 0.21 + t * 2.1);
+        if (q >= 7) val += 0.10 * Math.cos(qx * 0.45 - t * 3.0);
+        const y = mid + (env * val) * (h * 0.42);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      rvqAnimFrame = requestAnimationFrame(animateRVQCanvas);
+    }
+
+    // --- LAB 7: ALM Paradigm & Context Budget Comparator ---
+    function renderLab7_ALM_Comparator(container) {
+      const a = state.almConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-indigo-600 dark:text-indigo-400">Lab 7: Audio-Language Model (ALM) Architecture & Context Budget Comparator</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Compare context window consumption, first-audio latency, and prosody fidelity across ALM paradigms.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="font-medium block mb-1.5">Select ALM Paradigm</label>
+              <select onchange="state.almConfig.paradigm=this.value; updateALMLab();" class="w-full p-2 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-medium">
+                <option value="continuous" ${a.paradigm==='continuous'?'selected':''}>1. Continuous Speech Encoder + MLP Projector (Qwen2-Audio / LLaMA-Omni)</option>
+                <option value="interleaved" ${a.paradigm==='interleaved'?'selected':''}>2. Discrete Audio-Text Interleaving (SpeechGPT / GLM-4-Voice)</option>
+                <option value="inner_monologue" ${a.paradigm==='inner_monologue'?'selected':''}>3. Parallel Inner Monologue Text-Leads / Audio-Trails (Moshi)</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1.5"><span>Audio Dialogue Duration</span><strong class="font-mono text-cyan-500" id="alm-dur-val">${a.durationSec}s (${(a.durationSec/60).toFixed(1)} min)</strong></label>
+              <input type="range" min="10" max="600" step="10" value="${a.durationSec}" oninput="state.almConfig.durationSec=+this.value; updateALMLab();" class="w-full accent-cyan-500">
+            </div>
+          </div>
+
+          <div id="alm-output" class="space-y-4"></div>
+        </div>
+      `;
+      updateALMLab();
+    }
+
+    function updateALMLab() {
+      const { paradigm, durationSec } = state.almConfig;
+      document.getElementById('alm-dur-val').textContent = `${durationSec}s (${(durationSec/60).toFixed(1)} min)`;
+
+      const specs = {
+        continuous: {
+          name: "Continuous Encoder + MLP Projector (25 Hz)",
+          rate: 25,
+          ttfa: "~320 ms (requires chunked Whisper encoder + streaming talker)",
+          prosody: "High input emotion recognition; output prosody depends on separate talker head",
+          flow: "[24kHz Audio] → [Whisper Conv1D + Transformer] → [Stride-2 MLP Projector] → [LLM Continuous Embeddings]"
+        },
+        interleaved: {
+          name: "Discrete Interleaved Audio-Text Tokens (~37.5 tok/s)",
+          rate: 37.5,
+          ttfa: "~450 ms (waits for N text tokens before emitting M audio tokens)",
+          prosody: "Unified vocabulary preserves speaker style across turns",
+          flow: "[Text Chunk (13 tok)] → [Speech Codec Tokens (26 tok)] → [Text Chunk] → [Speech Codec Tokens]"
+        },
+        inner_monologue: {
+          name: "Parallel Multi-Stream Inner Monologue (12.5 Hz)",
+          rate: 12.5,
+          ttfa: "~160–200 ms (frame-synchronous emission every 80 ms)",
+          prosody: "Native end-to-end prosody, laughter, whispers & overlapping turn-taking",
+          flow: "Frame t: [User RVQ_1..8] + [Agent Text W_t] + [Agent RVQ_1..8 (delayed τ=1)] → Summed Temporal Backbone"
+        }
+      }[paradigm];
+
+      const totalContextTokens = Math.round(durationSec * specs.rate);
+      const pctOf128k = ((totalContextTokens / 131072) * 100).toFixed(2);
+
+      document.getElementById('alm-output').innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-900 text-cyan-300 font-mono text-xs border border-slate-800 overflow-x-auto">
+          ${specs.flow}
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+            <div class="text-xs text-slate-500">Temporal Sequence Tokens</div>
+            <div class="text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-1">${totalContextTokens.toLocaleString()} tokens</div>
+            <div class="text-[11px] font-mono text-slate-500 mt-1">${pctOf128k}% of a 128k context window</div>
+          </div>
+          <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+            <div class="text-xs text-slate-500">Time-to-First-Audio (TTFA)</div>
+            <div class="text-sm font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-1">${specs.ttfa}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <div class="text-xs text-slate-500">Paralinguistic & Prosody Fidelity</div>
+            <div class="text-xs font-medium text-slate-700 dark:text-slate-200 mt-1">${specs.prosody}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAB 8: Full-Duplex Turn-Taking & Latency Timeline Simulator ---
+    function renderLab8_FullDuplex_Timeline(container) {
+      const d = state.duplexConfig;
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base text-emerald-600 dark:text-emerald-400">Lab 8: Full-Duplex Spoken Dialogue & Turn-Taking Simulator</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Trigger live user <strong>Backchannels</strong> or <strong>Barge-Ins</strong> mid-sentence and compare Native Full-Duplex vs. Cascaded Half-Duplex.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="triggerDuplexEvent('backchannel')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-colors">
+                Trigger User Backchannel ("uh-huh")
+              </button>
+              <button onclick="triggerDuplexEvent('barge_in')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/25 transition-colors">
+                Trigger User Barge-In ("Wait—")
+              </button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="font-medium block mb-1">Dialogue Architecture Mode</label>
+              <select onchange="state.duplexConfig.mode=this.value; updateDuplexMetrics();" class="w-full p-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-semibold">
+                <option value="duplex" ${d.mode==='duplex'?'selected':''}>Native Full-Duplex (Dual-Stream 12.5 Hz)</option>
+                <option value="cascaded" ${d.mode==='cascaded'?'selected':''}>Cascaded Half-Duplex (VAD → ASR → LLM → TTS)</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Frame Rate ($f_s$)</span><strong class="font-mono text-indigo-500" id="dup-f-val">${d.frameRate} Hz (${Math.round(1000/d.frameRate)}ms)</strong></label>
+              <select onchange="state.duplexConfig.frameRate=+this.value; updateDuplexMetrics();" class="w-full p-1.5 rounded-lg bg-white dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 font-mono">
+                <option value="12.5" ${d.frameRate===12.5?'selected':''}>12.5 Hz (80 ms / frame)</option>
+                <option value="7.5" ${d.frameRate===7.5?'selected':''}>7.5 Hz (133 ms / frame)</option>
+                <option value="25" ${d.frameRate===25?'selected':''}>25.0 Hz (40 ms / frame)</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+              <label class="flex justify-between mb-1"><span>Network + GPU Step Latency</span><strong class="font-mono text-emerald-500" id="dup-l-val">${d.netLatencyMs} ms</strong></label>
+              <input type="range" min="20" max="250" step="10" value="${d.netLatencyMs}" oninput="state.duplexConfig.netLatencyMs=+this.value; updateDuplexMetrics();" class="w-full accent-emerald-500">
+            </div>
+          </div>
+
+          <!-- Multi-Track Full-Duplex Canvas -->
+          <div class="relative">
+            <canvas id="duplex-canvas" class="w-full h-72 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+          </div>
+
+          <div id="duplex-metrics" class="grid sm:grid-cols-3 gap-4"></div>
+        </div>
+      `;
+      updateDuplexMetrics();
+      animateDuplexCanvas();
+    }
+
+    function triggerDuplexEvent(type) {
+      state.duplexConfig.event = type;
+      state.duplexConfig.eventTimer = 140; // frames of event duration
+      if (type === 'backchannel') {
+        showToast('User backchannel ("uh-huh") injected: Full-duplex keeps speaking smoothly!');
+      } else {
+        showToast('User barge-in ("Wait, hold on—") injected!');
+      }
+    }
+
+    function updateDuplexMetrics() {
+      const d = state.duplexConfig;
+      const frameMs = Math.round(1000 / d.frameRate);
+      document.getElementById('dup-f-val').textContent = `${d.frameRate} Hz (${frameMs}ms)`;
+      document.getElementById('dup-l-val').textContent = `${d.netLatencyMs} ms`;
+
+      const theoreticalLatency = d.mode === 'duplex'
+        ? (2 * frameMs + d.netLatencyMs)
+        : (550 + 320 + 420 + 300 + d.netLatencyMs);
+
+      document.getElementById('duplex-metrics').innerHTML = `
+        <div class="p-4 rounded-xl ${d.mode==='duplex' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'} border">
+          <div class="text-xs text-slate-500">End-to-End Turn-Taking Latency</div>
+          <div class="text-xl font-mono font-bold ${d.mode==='duplex' ? 'text-emerald-500' : 'text-rose-500'} mt-1">${theoreticalLatency} ms</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1">${d.mode==='duplex' ? '2 frames (acoustic delay) + step RTT' : 'VAD + ASR + LLM + TTS serial bottleneck'}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+          <div class="text-xs text-slate-500">Barge-In Yield Behavior</div>
+          <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-300 mt-1">
+            ${d.mode==='duplex' ? 'Cooperative semantic yielding within 1–2 frames (80–160 ms)' : 'Blind while speaking until external VAD energy cutoff (>500 ms)'}
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+          <div class="text-xs text-slate-500">Backchannel ("uh-huh") Handling</div>
+          <div class="text-xs font-semibold text-cyan-600 dark:text-cyan-300 mt-1">
+            ${d.mode==='duplex' ? 'Continues speaking uninterrupted while attending to user prosody' : 'False VAD trigger cuts off agent mid-sentence!'}
+          </div>
+        </div>
+      `;
+    }
+
+    function animateDuplexCanvas() {
+      const canvas = document.getElementById('duplex-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      const d = state.duplexConfig;
+      d.simTime += 0.04;
+      if (d.eventTimer > 0) {
+        d.eventTimer--;
+        if (d.eventTimer === 0) d.event = 'normal';
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw vertical frame grid lines (representing 80ms frames)
+      const frameStepPx = Math.max(18, Math.round(450 / d.frameRate));
+      const offset = (d.simTime * 35) % frameStepPx;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = w - offset; x > 0; x -= frameStepPx) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      // Track centers
+      const yUser = h * 0.22;
+      const yText = h * 0.50;
+      const yAgent = h * 0.78;
+
+      // Track Labels
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('TRACK 1: User Input Stream U_t (AEC Cleaned)', 14, yUser - 24);
+      ctx.fillText('TRACK 2: Inner Monologue & Control Tokens', 14, yText - 18);
+      ctx.fillText('TRACK 3: Agent Output Stream A_{t+τ}', 14, yAgent - 24);
+
+      // Determine active user/agent amplitudes near playhead (right side x = w * 0.78)
+      const playheadX = w * 0.78;
+      const userActive = d.event !== 'normal';
+      let agentActive = true;
+      if (d.event === 'barge_in') {
+        agentActive = false; // Yields immediately in duplex, or cuts off in cascaded
+      } else if (d.event === 'backchannel' && d.mode === 'cascaded') {
+        agentActive = false; // Cascaded false-interrupt bug!
+      }
+
+      // Track 1: User Wave
+      ctx.strokeStyle = userActive ? '#f43f5e' : '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 14; x < playheadX; x += 3) {
+        const distFromHead = playheadX - x;
+        const inEventWindow = userActive && distFromHead < (140 - d.eventTimer) * 2.2;
+        const amp = inEventWindow ? (d.event === 'barge_in' ? 22 : 12) : 1.5;
+        const y = yUser + Math.sin(x * 0.12 - d.simTime * 5) * amp * Math.cos(x * 0.04);
+        if (x === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Track 2: Inner Monologue Tokens
+      const words = ["So", "when", "RVQ", "quantizes", "the", "residual", "stream..."];
+      for (let i = 0; i < words.length; i++) {
+        const bx = playheadX - 380 + i * 54 - ((d.simTime * 20) % 54);
+        if (bx < 14 || bx > playheadX - 45) continue;
+        let label = words[i];
+        let badgeColor = '#312e81';
+        let textColor = '#a5b4fc';
+        if (d.event === 'backchannel' && i >= 5) {
+          label = d.mode === 'duplex' ? '<ACK_CONT>' : '<VAD_CUT>';
+          badgeColor = d.mode === 'duplex' ? '#064e3b' : '#7f1d1d';
+          textColor = d.mode === 'duplex' ? '#6ee7b7' : '#fca5a5';
+        } else if (d.event === 'barge_in' && i >= 5) {
+          label = '<YIELD>';
+          badgeColor = '#7f1d1d';
+          textColor = '#fca5a5';
+        }
+        ctx.fillStyle = badgeColor;
+        ctx.beginPath();
+        ctx.roundRect(bx, yText - 10, 48, 20, 6);
+        ctx.fill();
+        ctx.fillStyle = textColor;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillText(label, bx + 5, yText + 3);
+      }
+
+      // Track 3: Agent Wave
+      ctx.strokeStyle = agentActive ? '#10b981' : '#475569';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = 14; x < playheadX; x += 3) {
+        const distFromHead = playheadX - x;
+        const silenced = !agentActive && distFromHead < (140 - d.eventTimer) * 2.2;
+        const amp = silenced ? 1 : 20;
+        const y = yAgent + Math.sin(x * 0.09 - d.simTime * 4.5) * amp * Math.sin(x * 0.03 + d.simTime);
+        if (x === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Current Time Playhead Cursor
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 10);
+      ctx.lineTo(playheadX, h - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.fillText(`NOW (t)`, playheadX + 6, 22);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Mode: ${d.mode.toUpperCase()}`, playheadX + 6, 38);
+
+      duplexAnimFrame = requestAnimationFrame(animateDuplexCanvas);
+    }
+
+    // =========================================================================
+    // 6. VIDEO BREAKDOWNS TAB (MULTIPLE VIDEOS + CHAPTER TIMESTAMPS)
+    // =========================================================================
+    function renderVideoTab(mod, container) {
+      container.innerHTML = `
+        <div class="space-y-8">
+          <div>
+            <h3 class="font-bold text-lg">Curated Technical Video Breakdowns</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Click any timestamp chip below a video to jump directly to that derivation or architecture breakdown.</p>
+          </div>
+          ${mod.videos.map((v, vIdx) => `
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">VIDEO ${vIdx + 1} · ${v.duration}</span>
+                  <h4 class="font-bold text-base mt-1.5">${v.title}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Speaker / Channel: <strong class="text-slate-700 dark:text-slate-200">${v.author}</strong></p>
+                </div>
+              </div>
+
+              <!-- Responsive 16:9 YouTube Embed -->
+              <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
+                <iframe
+                  id="yt-player-${vIdx}"
+                  class="w-full h-full"
+                  src="https://www.youtube.com/embed/${v.id}?rel=0"
+                  title="${v.title}"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${v.notes}</p>
+
+              <!-- Interactive Chapter Timestamps -->
+              <div>
+                <div class="text-[11px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-2">Key Technical Chapters (Click to Seek)</div>
+                <div class="flex flex-wrap gap-2">
+                  ${v.chapters.map(ch => {
+                    const parts = ch.time.split(':').map(Number);
+                    const sec = parts.length === 3 ? parts[0]*3600 + parts[1]*60 + parts[2] : parts[0]*60 + parts[1];
+                    return `
+                      <button
+                        onclick="seekYouTube('yt-player-${vIdx}', '${v.id}', ${sec})"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-obsidian-850 hover:bg-indigo-500/15 border border-slate-200 dark:border-slate-700 hover:border-indigo-500/40 transition-colors"
+                      >
+                        <span class="font-mono font-semibold text-indigo-600 dark:text-cyan-400">${ch.time}</span>
+                        <span class="text-slate-700 dark:text-slate-300">${ch.label}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function seekYouTube(iframeId, videoId, seconds) {
+      const iframe = document.getElementById(iframeId);
+      if (iframe) {
+        iframe.src = `https://www.youtube.com/embed/${videoId}?start=${seconds}&autoplay=1&rel=0`;
+        showToast(`Jumping to ${Math.floor(seconds/60)}m ${seconds%60}s...`);
+      }
+    }
+
+    // =========================================================================
+    // 7. CONCEPT CHECK QUIZ TAB
+    // =========================================================================
+    function renderQuizTab(mod, container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <h3 class="font-bold text-lg">Concept Mastery Check · ${mod.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Verify your intuition on the equations and systems tradeoffs from this module.</p>
+          </div>
+          ${mod.quiz.map((qObj, qIdx) => `
+            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="font-semibold text-sm leading-relaxed">Q${qIdx + 1}. ${qObj.q}</div>
+              <div class="space-y-2">
+                ${qObj.options.map((opt, oIdx) => `
+                  <button
+                    onclick="checkQuizAnswer(${qIdx}, ${oIdx}, ${qObj.answer})"
+                    id="quiz-${qIdx}-opt-${oIdx}"
+                    class="w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition-all"
+                  >
+                    <span class="font-mono font-bold mr-2 text-indigo-500">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                  </button>
+                `).join('')}
+              </div>
+              <div id="quiz-exp-${qIdx}" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                <strong>Explanation:</strong> ${qObj.explanation}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(qIdx, selectedIdx, correctIdx) {
+      const mod = CURRICULUM.find(m => m.id === state.currentModuleId);
+      const qObj = mod.quiz[qIdx];
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-${qIdx}-opt-${idx}`);
+        btn.disabled = true;
+        if (idx === correctIdx) {
+          btn.className = "w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium";
+        } else if (idx === selectedIdx) {
+          btn.className = "w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
+        }
+      });
+      const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+      expEl.classList.remove('hidden');
+      renderKaTeX(expEl);
+    }
+
+    // =========================================================================
+    // 8. AI RESEARCH TUTOR (GEMINI API WITH EXPONENTIAL BACKOFF)
+    // =========================================================================
+    function askTutorPrompt(promptText) {
+      document.getElementById('tutor-input').value = promptText;
+      handleTutorSubmit(new Event('submit'));
+    }
+
+    async function handleTutorSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('tutor-input');
+      const query = input.value.trim();
+      if (!query) return;
+
+      const mod = CURRICULUM.find(m => m.id === state.currentModuleId);
+      const messagesDiv = document.getElementById('tutor-messages');
+
+      // Append User Message
+      messagesDiv.innerHTML += `
+        <div class="p-3 rounded-2xl bg-indigo-600 text-white ml-6 text-xs sm:text-sm leading-relaxed">
+          ${escapeHtml(query)}
+        </div>
+      `;
+      input.value = '';
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      // Loading Bubble
+      const loadingId = 'tutor-loading-' + Date.now();
+      messagesDiv.innerHTML += `
+        <div id="${loadingId}" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+          <span>Deriving response for ${mod.code}...</span>
+        </div>
+      `;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      const systemPrompt = `You are a rigorous, concise AI Systems & Multimodal Audio Research Tutor assisting a student studying "Alisa's Book of LLMs".
+Current active module: ${mod.code} - ${mod.title}.
+Module topics: ${mod.summary}.
+Provide clear, mathematically accurate explanations using LaTeX ($...$ for inline, $$...$$ for display equations) and PyTorch/systems intuition. Keep responses well-structured and under 250 words unless a full derivation is requested.`;
+
+      try {
+        const replyText = await callGeminiWithBackoff(systemPrompt, query);
+        const loadingEl = document.getElementById(loadingId);
+        if (loadingEl) {
+          loadingEl.outerHTML = `
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm leading-relaxed space-y-2 tutor-reply">
+              ${formatMarkdownLite(replyText)}
+            </div>
+          `;
+          renderKaTeX(messagesDiv);
+        }
+      } catch (err) {
+        const loadingEl = document.getElementById(loadingId);
+        if (loadingEl) {
+          loadingEl.outerHTML = `
+            <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
+              Unable to reach Gemini API right now. Please try again in a moment.
+            </div>
+          `;
+        }
+      }
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function callGeminiWithBackoff(systemInstruction, userQuery) {
+      const apiKey = ""; // Canvas runtime automatically injects API key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000, 8000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty candidate");
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function formatMarkdownLite(text) {
+      let safe = escapeHtml(text);
+      // Code blocks
+      safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto my-2"><code>$1</code></pre>');
+      // Inline code
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-mono text-[11px]">$1</code>');
+      // Bold
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Line breaks
+      safe = safe.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+      return `<p>${safe}</p>`;
+    }
+  </script>
+</body>
+</html>
