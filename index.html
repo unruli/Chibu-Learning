@@ -233,6 +233,10 @@
             <button type="button" onclick="openStarterLab()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Open the temperature lab</button>
             <button type="button" onclick="loadModule(0, 'fundamentals')" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-obsidian-800">Go to Mathematical Foundations</button>
           </div>
+          <div id="resume-lesson" hidden class="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
+            <a id="resume-link" aria-describedby="resume-description" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Continue where you left off</a>
+            <p id="resume-description" class="mt-1 text-sm text-slate-600 dark:text-slate-300"></p>
+          </div>
         </section>
         <div id="tab-container" hidden tabindex="-1" class="max-w-5xl mx-auto pb-16">
           <!-- Dynamic Content Rendered Here -->
@@ -304,6 +308,7 @@
         code: "MODULE 00",
         tag: "Math Foundations",
         title: "Mathematical Foundations & First Principles",
+        goal: "Explain what a linear transformation does to a vector and how temperature changes a probability distribution.",
         summary: "Linear algebra & SVD geometry, matrix calculus & Softmax Jacobians, Shannon entropy & KL divergence, and AdamW optimization theory.",
         tutorPrompts: [
           "Derive the Softmax Jacobian matrix step-by-step",
@@ -472,6 +477,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 01",
         tag: "Text & Geometry",
         title: "Tokenization & Positional Geometry",
+        goal: "Explain how byte-pair encoding builds subword tokens and how RoPE represents relative positions.",
         summary: "Byte-Pair Encoding (BPE) subword merges, fertility tradeoffs, and Rotary Position Embeddings (RoPE) complex-plane rotations.",
         tutorPrompts: [
           "Explain RoPE relative distance decay property",
@@ -548,6 +554,16 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         quiz: [
           {
+            q: "Why does merging a repeated pair in the BPE lab reduce the token count?",
+            options: [
+              "Each merge removes one character from the original text.",
+              "Each matching pair of tokens can be represented by one combined token.",
+              "The tokenizer discards repeated words after their first appearance."
+            ],
+            answer: 1,
+            explanation: "A BPE merge replaces matching adjacent tokens with a single token that represents both pieces. The text stays the same while the token sequence gets shorter."
+          },
+          {
             q: String.raw`Why does RoPE preserve relative positional invariance inside the attention dot-product?`,
             options: [
               String.raw`Because sinusoidal vectors are added prior to LayerNorm`,
@@ -576,6 +592,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 02",
         tag: "Architecture",
         title: "Transformer Internals & Attention Mechanics",
+        goal: "Trace how queries, keys, and values produce an attention output, and estimate how grouping affects KV-cache size.",
         summary: "Scaled dot-product attention, MHA vs. MQA vs. GQA, exact KV-cache memory equations, RMSNorm, and SwiGLU FFN.",
         tutorPrompts: [
           "Calculate KV-cache VRAM for Llama-3 70B at 32k context",
@@ -674,6 +691,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 03",
         tag: "Pre-Training",
         title: "Pre-Training, Scaling Laws & Distributed Systems",
+        goal: "Estimate the compute and memory needed to train a model and explain why training work is split across GPUs.",
         summary: "Chinchilla compute-optimal laws, AdamW mixed-precision memory anatomy, and ZeRO / FSDP / Tensor Parallelism.",
         tutorPrompts: [
           "Break down the 16 bytes/param in mixed-precision AdamW",
@@ -763,6 +781,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 04",
         tag: "Post-Training",
         title: "Post-Training, PEFT & Preference Alignment",
+        goal: "Estimate how changing LoRA rank affects trainable parameter count and explain how DPO uses preference pairs.",
         summary: "LoRA/QLoRA low-rank updates, Bradley-Terry reward modeling, PPO vs. DPO closed-form loss, and GRPO.",
         tutorPrompts: [
           "Derive the DPO loss from the RLHF KL-constrained objective",
@@ -843,6 +862,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 05",
         tag: "Inference Systems",
         title: "Inference Optimization & Decoding Systems",
+        goal: "Explain why lowering temperature makes the top token more likely and how speculative decoding speeds up generation.",
         summary: "Prefill vs. decode arithmetic intensity, FlashAttention SRAM tiling, quantization, and speculative decoding.",
         tutorPrompts: [
           "Why is autoregressive decoding memory-bandwidth bound?",
@@ -925,6 +945,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 06",
         tag: "Audio Modality",
         title: "Audio Modality & Neural Audio Codecs",
+        goal: "Calculate codec bitrate and explain the trade-off between adding quantization layers and compressing audio.",
         summary: "Log-Mel spectrograms, Whisper/HuBERT speech encoders, Residual Vector Quantization (RVQ), and Mimi/EnCodec/DAC.",
         tutorPrompts: [
           "Derive the RVQ commitment loss and straight-through estimator",
@@ -1014,6 +1035,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 07",
         tag: "Audio-LLMs",
         title: "Audio-Language Models (ALMs)",
+        goal: "Compare how continuous embeddings, discrete tokens, and parallel streams represent the same stretch of audio.",
         summary: "Continuous speech projectors vs. discrete RVQ token interleaving vs. Inner Monologue text-leads/audio-trails.",
         tutorPrompts: [
           "Compare Qwen2-Audio continuous projector vs Moshi discrete tokens",
@@ -1099,6 +1121,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         code: "MODULE 08",
         tag: "Full-Duplex",
         title: "Full-Duplex Spoken Dialogue Models",
+        goal: "Explain how simultaneous listening and speaking changes the way a voice system handles interruptions.",
         summary: "Dual-stream simultaneous user/agent modeling, RQ-Transformer hierarchy, cooperative barge-in, backchanneling, and AEC.",
         tutorPrompts: [
           "Why does cascaded VAD -> ASR -> LLM -> TTS fail at natural turn-taking?",
@@ -1235,7 +1258,16 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
     let duplexAnimFrame = null;
     let rvqAnimFrame = null;
 
-    document.addEventListener('DOMContentLoaded', () => showStarterLesson(false));
+    const COURSE_TAB_LABELS = {
+      fundamentals: 'Deep Fundamentals',
+      lab: 'Interactive Lab',
+      videos: 'Video Breakdowns',
+      quiz: 'Concept Check'
+    };
+    const LAST_LESSON_KEY = 'chibu_learning_last_lesson';
+
+    document.addEventListener('DOMContentLoaded', applyCourseLocation);
+    window.addEventListener('hashchange', applyCourseLocation);
 
     // =========================================================================
     // 3. NAVIGATION, THEME & TOAST UTILITIES
@@ -1377,10 +1409,40 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       document.getElementById('starter-link').setAttribute('aria-current', isStarter ? 'page' : 'false');
     }
 
+    function readCourseLocation(hash) {
+      const match = /^#module-(0|[1-9]\d*)\/(fundamentals|lab|videos|quiz)$/.exec(hash ?? '');
+      if (!match) return null;
+      const module = CURRICULUM.find(item => item.id === Number(match[1]));
+      return module ? { module, tab: match[2] } : null;
+    }
+
+    function applyCourseLocation() {
+      const lesson = readCourseLocation(window.location.hash);
+      if (lesson) {
+        loadModule(lesson.module.id, lesson.tab, false);
+      } else {
+        showStarterLesson(false);
+      }
+    }
+
+    function renderResumeLink() {
+      const hash = localStorage.getItem(LAST_LESSON_KEY);
+      const lesson = readCourseLocation(hash);
+      document.getElementById('resume-lesson').hidden = !lesson;
+      if (lesson) {
+        document.getElementById('resume-link').href = hash;
+        document.getElementById('resume-description').textContent = `${lesson.module.title} · ${COURSE_TAB_LABELS[lesson.tab]}`;
+      }
+    }
+
     function showStarterLesson(focusHeading = true) {
       state.currentModuleId = null;
+      if (focusHeading && window.location.hash) {
+        history.pushState(null, '', window.location.pathname + window.location.search);
+      }
       document.getElementById('header-module-title').textContent = 'Start here';
       setStarterView(true);
+      renderResumeLink();
       renderSidebar();
       switchTab('fundamentals');
       closeMobileSidebar();
@@ -1392,11 +1454,10 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       loadModule(5, 'lab');
     }
 
-    function loadModule(id, tabName = state.currentTab) {
+    function loadModule(id, tabName = state.currentTab, focusContent = state.currentModuleId === null) {
       const mod = CURRICULUM.find(m => m.id === id);
       if (!mod) return;
 
-      const fromStarter = state.currentModuleId === null;
       state.currentModuleId = id;
       setStarterView(false);
       document.getElementById('header-module-badge').textContent = mod.code;
@@ -1419,7 +1480,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       renderSidebar();
       switchTab(tabName);
       closeMobileSidebar();
-      if (fromStarter) document.getElementById('tab-container').focus();
+      if (focusContent) document.getElementById('tab-container').focus();
     }
 
     function closeMobileSidebar() {
@@ -1431,6 +1492,11 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
 
     function switchTab(tabName) {
       state.currentTab = tabName;
+      if (state.currentModuleId !== null) {
+        const hash = `#module-${state.currentModuleId}/${tabName}`;
+        if (window.location.hash !== hash) history.pushState(null, '', hash);
+        localStorage.setItem(LAST_LESSON_KEY, hash);
+      }
       cancelAnimationFrame(duplexAnimFrame);
       cancelAnimationFrame(rvqAnimFrame);
 
@@ -1456,6 +1522,8 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         container.innerHTML = `
           <div class="mb-6">
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${mod.summary}</p>
+            <h3 class="mt-4 mb-1 text-sm font-semibold text-indigo-700 dark:text-indigo-300">What you'll learn</h3>
+            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">${mod.goal}</p>
           </div>
           ${mod.fundamentals}
         `;
@@ -1781,6 +1849,8 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
             />
             <div id="bpe-tokens-view" class="flex flex-wrap gap-1.5 min-h-[44px] p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800"></div>
             <div id="bpe-stats" class="text-xs font-mono text-slate-500 dark:text-slate-400 flex flex-wrap gap-4"></div>
+            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"><strong>Try it:</strong> Type <code>banana banana</code> and undo the merges until step 0. Predict which adjacent pair will merge first. Apply one merge, compare the token counts, and explain why repeated pairs can shorten the sequence.</p>
+            <button type="button" onclick="openConceptCheck()" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Check your understanding</button>
           </div>
 
           <!-- 2D RoPE Complex Plane Visualizer -->
@@ -2147,7 +2217,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
               </div>
             </div>
             <div id="sampling-bars" class="space-y-2 pt-2"></div>
-            <button type="button" onclick="switchTab('quiz'); document.getElementById('quiz-heading').focus()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Check your understanding</button>
+            <button type="button" onclick="openConceptCheck()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Check your understanding</button>
           </div>
 
           <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4">
@@ -2235,6 +2305,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
           <div>
             <h3 class="font-bold text-base text-cyan-600 dark:text-cyan-400">Lab 6: Residual Vector Quantization (RVQ) & Codec Fidelity Explorer</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Toggle active RVQ codebooks ($q_1 \dots q_8$) to observe semantic-to-acoustic waveform reconstruction and compute exact bitrate.</p>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><strong>Try it:</strong> Keep the frame rate at 12.5 Hz and the codebook size at 2048. Predict what happens to bitrate when you go from 4 layers to 8. Change the slider, compare the bitrate and waveform, then explain what the extra layers cost.</p>
           </div>
 
           <div class="grid sm:grid-cols-3 gap-4 text-xs">
@@ -2273,6 +2344,7 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
           </div>
 
           <div id="rvq-metrics" class="grid sm:grid-cols-3 gap-4"></div>
+          <button type="button" onclick="openConceptCheck()" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Check your understanding</button>
         </div>
       `;
       updateRVQLab();
@@ -2771,7 +2843,13 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
     // =========================================================================
     // 7. CONCEPT CHECK QUIZ TAB
     // =========================================================================
+    function openConceptCheck() {
+      switchTab('quiz');
+      document.getElementById('quiz-heading').focus();
+    }
+
     function renderQuizTab(mod, container) {
+      const nextModule = CURRICULUM[CURRICULUM.indexOf(mod) + 1];
       container.innerHTML = `
         <div class="space-y-6">
           <div>
@@ -2779,43 +2857,77 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
             <p class="text-xs text-slate-500 dark:text-slate-400">Verify your intuition on the equations and systems tradeoffs from this module.</p>
           </div>
           ${mod.quiz.map((qObj, qIdx) => `
-            <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div id="quiz-question-${qIdx}" class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
               <div class="font-semibold text-sm leading-relaxed">Q${qIdx + 1}. ${qObj.q}</div>
               <div class="space-y-2">
                 ${qObj.options.map((opt, oIdx) => `
                   <button
                     onclick="checkQuizAnswer(${qIdx}, ${oIdx}, ${qObj.answer})"
                     id="quiz-${qIdx}-opt-${oIdx}"
-                    class="w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition-all"
+                    data-quiz-option
+                    class="w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-700 enabled:hover:border-indigo-500 transition-all data-[result=correct]:border-emerald-500 data-[result=correct]:bg-emerald-500/15 data-[result=incorrect]:border-rose-500 data-[result=incorrect]:bg-rose-500/15"
                   >
                     <span class="font-mono font-bold mr-2 text-indigo-500">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
                   </button>
                 `).join('')}
               </div>
-              <div id="quiz-exp-${qIdx}" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              <p id="quiz-result-${qIdx}" role="status" class="empty:hidden text-sm font-medium"></p>
+              <div id="quiz-exp-${qIdx}" hidden tabindex="-1" class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                 <strong>Explanation:</strong> ${qObj.explanation}
+              </div>
+              <div id="quiz-actions-${qIdx}" hidden>
+                <div class="flex flex-wrap gap-4">
+                  <button id="quiz-retry-${qIdx}" type="button" onclick="resetQuizQuestion(${qIdx})" aria-describedby="quiz-result-${qIdx}" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Try again</button>
+                  <button id="quiz-reveal-${qIdx}" type="button" onclick="showQuizExplanation(${qIdx}, ${qObj.answer}).focus()" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Show explanation</button>
+                </div>
               </div>
             </div>
           `).join('')}
+          ${nextModule ? `
+            <div class="flex flex-wrap items-center gap-4">
+              <button type="button" onclick="loadModule(${nextModule.id}, 'fundamentals', true)" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-left text-sm font-semibold text-white">Next module: ${nextModule.title}</button>
+              ${mod.id === 5 ? `<button type="button" onclick="loadModule(0, 'fundamentals', true)" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Start the course with Mathematical Foundations</button>` : ''}
+            </div>
+          ` : ''}
         </div>
       `;
     }
 
     function checkQuizAnswer(qIdx, selectedIdx, correctIdx) {
-      const mod = CURRICULUM.find(m => m.id === state.currentModuleId);
-      const qObj = mod.quiz[qIdx];
-      qObj.options.forEach((_, idx) => {
-        const btn = document.getElementById(`quiz-${qIdx}-opt-${idx}`);
-        btn.disabled = true;
-        if (idx === correctIdx) {
-          btn.className = "w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium";
-        } else if (idx === selectedIdx) {
-          btn.className = "w-full text-left p-3 rounded-xl text-xs sm:text-sm border border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
-        }
+      const question = document.getElementById(`quiz-question-${qIdx}`);
+      question.querySelectorAll('[data-quiz-option]').forEach(option => { option.disabled = true; });
+      const correct = selectedIdx === correctIdx;
+      document.getElementById(`quiz-result-${qIdx}`).textContent = correct ? 'Correct.' : 'Try again or reveal the explanation.';
+      document.getElementById(`quiz-actions-${qIdx}`).hidden = false;
+      if (correct) {
+        showQuizExplanation(qIdx, correctIdx);
+      } else {
+        document.getElementById(`quiz-${qIdx}-opt-${selectedIdx}`).dataset.result = 'incorrect';
+      }
+      document.getElementById(`quiz-retry-${qIdx}`).focus();
+    }
+
+    function showQuizExplanation(qIdx, correctIdx) {
+      document.getElementById(`quiz-${qIdx}-opt-${correctIdx}`).dataset.result = 'correct';
+      document.getElementById(`quiz-reveal-${qIdx}`).hidden = true;
+      const explanation = document.getElementById(`quiz-exp-${qIdx}`);
+      explanation.hidden = false;
+      renderKaTeX(explanation);
+      return explanation;
+    }
+
+    function resetQuizQuestion(qIdx) {
+      const question = document.getElementById(`quiz-question-${qIdx}`);
+      const options = question.querySelectorAll('[data-quiz-option]');
+      options.forEach(option => {
+        option.disabled = false;
+        delete option.dataset.result;
       });
-      const expEl = document.getElementById(`quiz-exp-${qIdx}`);
-      expEl.classList.remove('hidden');
-      renderKaTeX(expEl);
+      document.getElementById(`quiz-result-${qIdx}`).textContent = '';
+      document.getElementById(`quiz-exp-${qIdx}`).hidden = true;
+      document.getElementById(`quiz-actions-${qIdx}`).hidden = true;
+      document.getElementById(`quiz-reveal-${qIdx}`).hidden = false;
+      options[0].focus();
     }
 
     // =========================================================================
