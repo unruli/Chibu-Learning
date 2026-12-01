@@ -308,8 +308,8 @@
         code: "MODULE 00",
         tag: "Math Foundations",
         title: "Mathematical Foundations & First Principles",
-        goal: "Explain what a linear transformation does to a vector and how temperature changes a probability distribution.",
-        summary: "Linear algebra & SVD geometry, matrix calculus & Softmax Jacobians, Shannon entropy & KL divergence, and AdamW optimization theory.",
+        goal: "Track tensor shapes, compute simple probabilities and gradients, and connect those tools to attention, loss, and training.",
+        summary: "Start with vectors, rotations, probability, and derivatives. Then use those tools to understand SVD, softmax, cross-entropy, KL divergence, and AdamW.",
         tutorPrompts: [
           "Derive the Softmax Jacobian matrix step-by-step",
           "Explain how SVD (W = U Σ V^T) motivates LoRA low-rank adaptation",
@@ -318,6 +318,77 @@
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="math-building-blocks" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="math-building-blocks" class="text-xl font-bold">Math building blocks</h3>
+                <a href="#module-0/videos" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Watch the math videos</a>
+              </div>
+              <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">Work through these examples before the derivations below. Each one connects a small calculation to something you’ll see in an LLM.</p>
+              <div class="grid gap-4 lg:grid-cols-2">
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Vectors, norms, and tensor shapes</h4>
+                  <p class="text-sm leading-relaxed">A vector stores one list of numbers. A matrix has rows and columns, and a tensor can have more axes. A batch of token embeddings has shape $(B,T,d)$ for batch size, sequence length, and embedding width. Applying a projection $W\in\mathbb{R}^{d\times k}$ to its last axis gives shape $(B,T,k)$.</p>
+                  <p class="text-sm leading-relaxed">The dot product $x^\top y=\sum_i x_i y_i$ returns a scalar. Dividing it by the product of the two nonzero vectors’ lengths gives cosine similarity. For example, $(3,4)$ has length $5$ and cosine similarity $3/5$ with $(1,0)$.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: what shape does projecting $(2,4,8)$ with an $8\times3$ matrix produce?</summary>
+                    <p class="mt-2">The output shape is $(2,4,3)$. Only the embedding width changes.</p>
+                  </details>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Angles, sine, cosine, and rotations</h4>
+                  <p class="text-sm leading-relaxed">On the unit circle, the point at angle $\theta$ has coordinates $(\cos\theta,\sin\theta)$. A counterclockwise rotation multiplies a 2D vector by this matrix:</p>
+                  $$R_\theta=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix}.$$
+                  <p class="text-sm leading-relaxed">A rotation preserves vector lengths and dot products when applied to both vectors. In RoPE, queries and keys rotate by position-dependent angles, so each rotated dot product depends on the difference between their angles.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: rotate $(1,0)$ counterclockwise by $\pi/2$</summary>
+                    <p class="mt-2">It becomes $(0,1)$ and still has length $1$.</p>
+                  </details>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Conditional probability and the chain rule</h4>
+                  <p class="text-sm leading-relaxed">A categorical distribution gives one probability per outcome, with all probabilities summing to $1$. Read $P(B\mid A)$ as “the probability of $B$ given $A$.” The probability of both events is $P(A,B)=P(A)P(B\mid A)$.</p>
+                  <p class="text-sm leading-relaxed">An autoregressive model applies that rule repeatedly. For a three-token sequence, $P(x_1,x_2,x_3)=P(x_1)P(x_2\mid x_1)P(x_3\mid x_1,x_2)$. Bayes’ rule reverses the conditioning when $P(B)>0$: $P(A\mid B)=P(B\mid A)P(A)/P(B)$.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: what is the sequence probability for token probabilities of $1/2$, $1/4$, and $1/2$?</summary>
+                    <p class="mt-2">The sequence probability is $1/16$. Multiply the three probabilities along that sequence.</p>
+                  </details>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Expected value, variance, and normalization</h4>
+                  <p class="text-sm leading-relaxed">Expected value is a probability-weighted average, $\mu=\mathbb{E}[X]=\sum_x xP(X=x)$. Variance measures the average squared distance from it, $\mathrm{Var}(X)=\mathbb{E}[(X-\mu)^2]$. Standard deviation is the square root of variance.</p>
+                  <p class="text-sm leading-relaxed">If $X$ is equally likely to be $1$ or $3$, then $\mu=2$ and the variance is $1$. Layer normalization uses related statistics across the features of one token, then typically applies learned scale and bias.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: how do the mean and variance change if you add $10$ to both outcomes?</summary>
+                    <p class="mt-2">The mean becomes $12$ and the variance stays $1$. The deviations from the mean are still $-1$ and $1$.</p>
+                  </details>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Exponentials, logarithms, and logits</h4>
+                  <p class="text-sm leading-relaxed">Logarithms turn a product into a sum. A model can score a sequence using $\sum_t\log P(x_t\mid x_{&lt;t})$ without multiplying many tiny probabilities. Taking the negative makes a larger probability correspond to a smaller loss.</p>
+                  <p class="text-sm leading-relaxed">Logits are real-valued scores. Softmax exponentiates them and divides by their sum to produce probabilities. Subtracting the largest logit before exponentiating leaves those probabilities unchanged and helps avoid overflow.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: what probabilities does softmax give for $(\log 3,0)$?</summary>
+                    <p class="mt-2">Exponentiate to get $(3,1)$, then divide by $4$ to get $(0.75,0.25)$.</p>
+                  </details>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Derivatives, gradients, and gradient descent</h4>
+                  <p class="text-sm leading-relaxed">A partial derivative measures how a function changes when one input moves and the others stay fixed. The gradient collects those derivatives. The calculus chain rule multiplies local derivatives along a path, which is how backpropagation attributes a change in loss to an earlier weight.</p>
+                  <p class="text-sm leading-relaxed">For $L(w)=(2w-6)^2$, the chain rule gives $L'(w)=4(2w-6)$. Starting at $w=2$, the gradient is $-8$. A step with learning rate $0.1$ moves to $w-0.1L'(w)=2.8$.</p>
+                  <details class="text-sm text-slate-700 dark:text-slate-200">
+                    <summary class="cursor-pointer font-semibold">Practice: compare the losses before and after the step</summary>
+                    <p class="mt-2">The loss drops from $4$ to $0.16$ in this example.</p>
+                  </details>
+                </div>
+              </div>
+            </section>
+
+            <h3 class="text-xl font-bold pt-2">Math for LLMs</h3>
             <!-- 0.1 Linear Algebra & Tensor Geometry -->
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">0.1 Linear Algebra, SVD & Spectral Geometry</h3>
@@ -330,7 +401,7 @@
               <div class="grid sm:grid-cols-2 gap-4 mt-4 text-xs">
                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
                   <span class="font-semibold text-cyan-600 dark:text-cyan-400 block mb-1">Eckart–Young–Mirsky Theorem & LoRA</span>
-                  The best rank-$k$ approximation in Frobenius norm truncates the smallest singular values, incurring error $\|W - W_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$. Fine-tuning weight updates $\Delta W$ exhibit rapid singular value decay, explaining why LoRA ($B A$) works at rank $r \in [8, 64]$.
+                  The best rank-$k$ approximation in Frobenius norm truncates the smallest singular values, incurring error $\|W - W_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$. LoRA likewise constrains an update $\Delta W$ to low rank by learning factors $B A$. A useful rank depends on the model and task.
                 </div>
                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200 dark:border-slate-800">
                   <span class="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Spectral Norm ($\|W\|_2 = \sigma_1$) & Conditioning</span>
@@ -349,10 +420,10 @@
                 $$\frac{\partial p_i}{\partial z_j} = p_i (\delta_{ij} - p_j) \implies J_{\text{softmax}}(z) = \text{diag}(p) - p p^\top$$
               </div>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
-                <strong>Residual Highway Gradient Preservation:</strong> In a deep residual network $x_{l+1} = x_l + \mathcal{F}_l(x_l)$, applying the chain rule from layer $L$ back to layer $l$ produces an additive identity path that prevents vanishing gradients across $100+$ transformer blocks:
+                <strong>Gradient flow through residual connections:</strong> In a deep residual network $x_{l+1} = x_l + \mathcal{F}_l(x_l)$, the chain rule gives an identity path for the gradient. This can help gradients flow through many transformer blocks:
               </p>
               <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 mt-2">
-                $$\frac{\partial \mathcal{L}}{\partial x_l} = \frac{\partial \mathcal{L}}{\partial x_L} \prod_{k=l}^{L-1} \left(I + \frac{\partial \mathcal{F}_k(x_k)}{\partial x_k}\right) = \frac{\partial \mathcal{L}}{\partial x_L} \left(I + \sum_{k=l}^{L-1} \frac{\partial \mathcal{F}_k(x_k)}{\partial x_k} + \mathcal{O}(\partial^2)\right)$$
+                $$\frac{\partial \mathcal{L}}{\partial x_l} = \frac{\partial \mathcal{L}}{\partial x_L} (I + J_{\mathcal{F}_{L-1}}(x_{L-1})) \cdots (I + J_{\mathcal{F}_l}(x_l)).$$
               </div>
             </div>
 
@@ -360,7 +431,7 @@
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">0.3 Information Theory: Entropy, Cross-Entropy & KL Divergence</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                Autoregressive pre-training maximizes log-likelihood (MLE) of empirical data $P_{\text{data}}$, which is equivalent to minimizing Cross-Entropy $H(P, Q)$ and Forward KL Divergence $D_{\text{KL}}(P \| Q)$ against model distribution $Q_\theta$:
+                Autoregressive pre-training maximizes log-likelihood (MLE) of empirical data $P_{\text{data}}$, which is equivalent to minimizing cross-entropy $H(P, Q)$ and forward KL divergence $D_{\text{KL}}(P \| Q)$ against model distribution $Q_\theta$. Using natural logarithms, perplexity is the exponential of the average cross-entropy per token:
               </p>
               <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
                 $$H(P) = -\sum_{x} P(x)\log P(x), \qquad H(P, Q) = -\sum_{x} P(x)\log Q(x) = H(P) + D_{\text{KL}}(P \| Q), \qquad \text{PPL} = \exp\big(H(P, Q)\big)$$
@@ -372,7 +443,7 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
                   <span class="font-bold text-cyan-600 dark:text-cyan-400 block mb-1">Reverse KL: $D_{\text{KL}}(Q \| P) = \sum Q \log(Q/P)$</span>
-                  <strong>Mode-Seeking (Zero-Forcing):</strong> Penalizes $Q(x) > 0$ wherever $P(x) \approx 0$. Used in RLHF/DPO regularization so the policy locks onto high-reward modes without hallucinating.
+                  <strong>Mode-Seeking (Zero-Forcing):</strong> Penalizes $Q(x) > 0$ wherever $P(x) \approx 0$. In KL-regularized RLHF, this direction compares the learned policy with a reference policy. DPO derives its preference objective from a related KL-constrained setup.
                 </div>
               </div>
             </div>
@@ -414,29 +485,109 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         videos: [
           {
             id: "fNk_zzaMoSs",
-            title: "Vectors, linear combinations, and linear transformations | Essence of Linear Algebra",
+            title: "Vectors | Essence of Linear Algebra",
             author: "3Blue1Brown",
-            duration: "14m 48s",
-            notes: "Geometric intuition behind matrices as linear transformations of space, basis vectors, and why matrix multiplication corresponds to composing transformations.",
-            chapters: [
-              { time: "00:00", label: "Vectors & span in high-dimensional spaces" },
-              { time: "05:30", label: "Linear transformations & basis vector tracking" },
-              { time: "10:45", label: "Matrix multiplication as transformation composition" }
-            ]
+            duration: "9m 51s",
+            notes: "Build a geometric picture of vectors before working with embeddings and projections."
+          },
+          {
+            id: "L35fFDpwIM4",
+            title: "Tensors for Neural Networks",
+            author: "StatQuest with Josh Starmer",
+            notes: "Learn to read the axes of multidimensional arrays such as batches of token embeddings."
+          },
+          {
+            id: "LyGKycYT2v0",
+            title: "Dot Products and Duality",
+            author: "3Blue1Brown",
+            notes: "See why the coordinate-by-coordinate calculation captures how much two vectors align."
+          },
+          {
+            id: "1m9p9iubMLU",
+            title: "Introduction to the Unit Circle",
+            author: "Khan Academy",
+            notes: "Connect sine and cosine to coordinates on a circle before working through rotations and RoPE."
+          },
+          {
+            id: "HZGCoVF3YvM",
+            title: "Bayes’ Theorem, the Geometry of Changing Beliefs",
+            author: "3Blue1Brown",
+            notes: "Visualize how conditional probabilities relate and what changes when you reverse the condition."
+          },
+          {
+            id: "j__Kredt7vY",
+            title: "Expected Value: E(X)",
+            author: "Khan Academy",
+            notes: "Work through the weighted-average idea behind expectation."
+          },
+          {
+            id: "KpKog-L9veg",
+            title: "ArgMax and SoftMax",
+            author: "StatQuest with Josh Starmer",
+            notes: "See the difference between choosing the largest score and converting every score into a probability."
+          },
+          {
+            id: "YtebGVx-Fxw",
+            title: "Entropy for Data Science",
+            author: "StatQuest with Josh Starmer",
+            notes: "Build intuition for why more uncertainty in a distribution means higher entropy."
+          },
+          {
+            id: "6ArSys5qHAU",
+            title: "Cross Entropy",
+            author: "StatQuest with Josh Starmer",
+            notes: "Connect predicted class probabilities to the loss used for classification and next-token prediction."
+          },
+          {
+            id: "wl1myxrtQHQ",
+            title: "The Chain Rule",
+            author: "StatQuest with Josh Starmer",
+            notes: "Follow a worked derivative through nested functions before moving to backpropagation."
+          },
+          {
+            id: "sDv4f4s2SB8",
+            title: "Gradient Descent, Step by Step",
+            author: "StatQuest with Josh Starmer",
+            notes: "See how gradients and the learning rate determine successive parameter updates."
           },
           {
             id: "tIeHLnjs5U8",
-            title: "Backpropagation calculus | Deep Learning Chapter 4",
+            title: "Backpropagation Calculus",
             author: "3Blue1Brown",
             duration: "10m 17s",
-            notes: "Step-by-step derivation of the chain rule across computational graphs and how gradients flow backward through weights and activations.",
             chapters: [
-              { time: "00:00", label: "Computational graph & chain rule derivatives" },
-              { time: "05:10", label: "Sensitivity to weights vs activations" }
-            ]
+              { time: "00:38", label: "The chain rule in networks" },
+              { time: "03:56", label: "Computing the derivatives" },
+              { time: "05:39", label: "Sensitivity to weights and biases" }
+            ],
+            notes: "Track how a neural network’s loss depends on weights and earlier activations."
+          },
+          {
+            id: "gXbThCXjZFM",
+            title: "Singular Value Decomposition: Overview",
+            author: "Steve Brunton",
+            notes: "Get an overview of SVD before studying low-rank approximations and truncation error."
           }
         ],
         quiz: [
+          {
+            q: String.raw`A batch of embeddings has shape $(2,4,8)$ and is projected along its last axis by an $8\times3$ weight matrix. What is the output shape?`,
+            options: ["(2, 3, 8)", "(2, 4, 3)", "(8, 4, 3)", "(2, 4, 8, 3)"],
+            answer: 1,
+            explanation: "The projection transforms each width-8 vector into a width-3 vector. Batch size and token count stay the same."
+          },
+          {
+            q: "The probabilities for three successive tokens, each given its preceding context, are 0.5, 0.25, and 0.5. What is the probability of that sequence?",
+            options: ["1.25", "0.25", "0.0625", "0.125"],
+            answer: 2,
+            explanation: "The probability chain rule multiplies those conditional probabilities: 0.5 × 0.25 × 0.5 = 0.0625."
+          },
+          {
+            q: "A parameter starts at 2 and its loss gradient is −8. Where does a gradient descent step with learning rate 0.1 move it?",
+            options: ["1.2", "2.0", "2.08", "2.8"],
+            answer: 3,
+            explanation: "Gradient descent subtracts the learning rate times the gradient. Subtracting 0.1 × (−8) adds 0.8 to the parameter."
+          },
           {
             q: "According to the Eckart–Young–Mirsky theorem, what is the exact Frobenius norm error ||W - W_k||_F of truncating an SVD to rank k?",
             options: [
@@ -539,17 +690,35 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
+            id: "HEikzVL-lZU",
+            title: "Byte Pair Encoding Tokenization",
+            author: "Hugging Face",
+            notes: "Review how adjacent symbols are merged to make reusable subword tokens."
+          },
+          {
             id: "zduSFxRajkE",
-            title: "Let's build the GPT Tokenizer",
+            title: "Let’s Build the GPT Tokenizer",
             author: "Andrej Karpathy",
             duration: "2h 13m",
-            notes: "Complete ground-up derivation and Python implementation of UTF-8 byte-level BPE, regex pre-tokenization patterns (GPT-2 vs GPT-4 cl100k_base), and edge cases like trailing whitespace and arithmetic tokenization.",
             chapters: [
-              { time: "00:00", label: "Why tokenization causes LLM quirks (spelling, math)" },
-              { time: "18:40", label: "UTF-8 encoding & byte-level BPE merge loop" },
-              { time: "54:15", label: "Regex splitting rules in GPT-2 & GPT-4" },
-              { time: "1:42:10", label: "SentencePiece & vocabulary size tradeoffs" }
-            ]
+              { time: "05:50", label: "Tokenization examples" },
+              { time: "18:15", label: "Unicode byte encodings" },
+              { time: "23:50", label: "BPE algorithm" },
+              { time: "27:02", label: "Start implementing the tokenizer" }
+            ],
+            notes: "Follow a practical implementation from Unicode bytes through BPE."
+          },
+          {
+            id: "SQ3fZ1sAqXI",
+            title: "CS336: Overview and Tokenization",
+            author: "Stanford Online",
+            notes: "A university lecture for revisiting tokenization in the context of training language models."
+          },
+          {
+            id: "viZrOnJclY0",
+            title: "Word Embedding and Word2Vec",
+            author: "StatQuest with Josh Starmer",
+            notes: "See one way to learn vector representations for words before comparing them with modern token embeddings."
           }
         ],
         quiz: [
@@ -642,28 +811,47 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         videos: [
           {
             id: "ec9IQMiJBhs",
-            title: "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+            title: "Transformers Explained: The Architecture Behind LLMs",
+            author: "AI Coffee Break with Letitia",
+            notes: "Get a broad overview of the architecture before following the attention calculations."
+          },
+          {
+            id: "eMlx5fFNoYc",
+            title: "Attention in Transformers, Step by Step",
             author: "3Blue1Brown",
             duration: "26m 09s",
-            notes: "Geometric intuition behind Query, Key, and Value projections, causal masking, softmax temperature scaling, and multi-head subspace routing.",
             chapters: [
-              { time: "00:00", label: "Context-aware embeddings & dot-product similarity" },
-              { time: "08:15", label: "Query, Key, and Value matrix projections" },
-              { time: "16:40", label: "Causal masking & softmax normalization" },
-              { time: "21:30", label: "Multi-Head Attention parallel subspaces" }
-            ]
+              { time: "04:29", label: "The attention pattern" },
+              { time: "11:08", label: "Masking" },
+              { time: "13:10", label: "Values" }
+            ],
+            notes: "Follow attention patterns, masking, and how value vectors are combined."
           },
           {
             id: "ISNdQcPhsts",
-            title: "Coding a Transformer from scratch on PyTorch, with full explanation",
+            title: "Coding a Transformer from Scratch in PyTorch",
             author: "Umar Jamil",
-            duration: "1h 46m",
-            notes: "Line-by-line PyTorch implementation verifying exact tensor shapes across Multi-Head Attention, LayerNorm, residual connections, and positional encoding.",
+            duration: "2h 59m",
             chapters: [
-              { time: "14:20", label: "Multi-Head Attention tensor reshaping & transpose" },
-              { time: "39:10", label: "LayerNorm & Residual stream mechanics" },
-              { time: "1:05:00", label: "Encoder-Decoder vs Decoder-only causal masks" }
-            ]
+              { time: "01:20", label: "Input embeddings" },
+              { time: "04:56", label: "Positional encodings" },
+              { time: "13:30", label: "Layer normalization" },
+              { time: "21:43", label: "Multi-head attention" }
+            ],
+            notes: "Follow input embeddings, normalization, and multi-head attention in a complete implementation."
+          },
+          {
+            id: "kCc8FmEb1nY",
+            title: "Let’s Build GPT",
+            author: "Andrej Karpathy",
+            duration: "1h 56m",
+            chapters: [
+              { time: "09:28", label: "Tokenization and train/validation split" },
+              { time: "14:27", label: "Loading batches" },
+              { time: "22:11", label: "The bigram baseline" },
+              { time: "34:53", label: "Training the bigram model" }
+            ],
+            notes: "Build and train a small autoregressive model in PyTorch, starting from a bigram baseline."
           }
         ],
         quiz: [
@@ -755,16 +943,29 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
-            id: "4Bdc55j80l8",
-            title: "The Illustrated Transformer & Training Dynamics",
-            author: "The AI Epiphany / Systems Breakdown",
-            duration: "21m 45s",
-            notes: "Visual walkthrough of forward/backward tensor flow, cross-entropy loss over vocabulary logits, and gradient accumulation across distributed workers.",
+            id: "PaCmpygFfXo",
+            title: "The Spelled-Out Intro to Language Modeling: Building Makemore",
+            author: "Andrej Karpathy",
+            notes: "Train and sample from a small character model before thinking about scale."
+          },
+          {
+            id: "vTfEyOyzV9E",
+            title: "CS336: Scaling Laws",
+            author: "Stanford Online",
+            linkOnly: true,
+            notes: "Study how model size, data, and compute relate through empirical scaling rules."
+          },
+          {
+            id: "l8pRSuU81PU",
+            title: "Let’s Reproduce GPT-2 (124M)",
+            author: "Andrej Karpathy",
+            duration: "4h 01m",
             chapters: [
-              { time: "00:00", label: "Autoregressive cross-entropy objective" },
-              { time: "07:30", label: "Activation memory vs parameter memory" },
-              { time: "14:20", label: "Data parallelism & gradient synchronization" }
-            ]
+              { time: "03:39", label: "Exploring the GPT-2 checkpoint" },
+              { time: "13:47", label: "Implementing the GPT-2 model" },
+              { time: "31:00", label: "Forward pass and logits" }
+            ],
+            notes: "See how a full training implementation grows from model code into a larger engineering project."
           }
         ],
         quiz: [
@@ -820,27 +1021,39 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
+            id: "qPN_XZcJf_s",
+            title: "Reinforcement Learning with Human Feedback",
+            author: "StatQuest with Josh Starmer",
+            notes: "Get the conceptual workflow before studying policy optimization math."
+          },
+          {
             id: "qGyFrqc34yc",
-            title: "Reinforcement Learning from Human Feedback (RLHF) & PPO explained with math",
+            title: "Reinforcement Learning from Human Feedback with Math and PyTorch",
             author: "Umar Jamil",
-            duration: "1h 12m",
-            notes: "Complete derivation of Bradley-Terry preference modeling, KL-divergence penalty against the SFT reference policy, and PPO clipped surrogate objective.",
+            duration: "2h 15m",
             chapters: [
-              { time: "00:00", label: "Why SFT alone fails & Bradley-Terry loss" },
-              { time: "24:10", label: "KL-divergence reward penalty derivation" },
-              { time: "48:00", label: "PPO clipped objective & value function" }
-            ]
+              { time: "05:53", label: "AI alignment" },
+              { time: "09:44", label: "RL for language models" },
+              { time: "11:01", label: "Reward models" }
+            ],
+            notes: "Follow language-model alignment and the role of a reward model."
           },
           {
             id: "XZLc09hkMwA",
-            title: "Direct Preference Optimization (DPO) paper explained",
+            title: "Direct Preference Optimization: Your Language Model Is Secretly a Reward Model",
             author: "AI Coffee Break with Letitia",
-            duration: "15m 30s",
-            notes: "Clear visual walkthrough of how DPO eliminates the explicit reward model and optimizes implicit log-probability margins directly.",
+            duration: "8m 55s",
             chapters: [
-              { time: "00:00", label: "RLHF bottleneck vs DPO closed-form solution" },
-              { time: "06:45", label: "Implicit reward margin & beta hyperparameter" }
-            ]
+              { time: "01:39", label: "RLHF explained" },
+              { time: "03:05", label: "DPO explained" }
+            ],
+            notes: "Compare the DPO objective with the RLHF workflow covered in the preceding videos."
+          },
+          {
+            id: "4XqexiQSx_Y",
+            title: "Reinforcement Learning with GRPO",
+            author: "StatQuest with Josh Starmer",
+            notes: "See how GRPO uses groups of responses when comparing rewards."
           }
         ],
         quiz: [
@@ -905,15 +1118,24 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
-            id: "ISNdQcPhsts",
-            title: "Inference Optimization, KV Cache & Decoding Strategies",
-            author: "Umar Jamil",
-            duration: "1h 46m",
-            notes: "Detailed walkthrough of autoregressive KV-cache indexing, beam search vs nucleus sampling, and batch throughput tradeoffs.",
-            chapters: [
-              { time: "1:18:00", label: "KV-Cache append & memory layout" },
-              { time: "1:31:20", label: "Temperature, Top-K & Top-P logit filtering" }
-            ]
+            id: "fcgPYo3OtV0",
+            title: "CS336: Inference",
+            author: "Stanford Online",
+            linkOnly: true,
+            duration: "1h 23m",
+            notes: "Take a systems-level look at serving language models and the bottlenecks that shape inference."
+          },
+          {
+            id: "qBFENFjKE-M",
+            title: "Accelerating LLM Inference with vLLM",
+            author: "Databricks",
+            notes: "See how an inference engine approaches throughput and efficient memory management."
+          },
+          {
+            id: "ny3oChJvTDs",
+            title: "What Is Speculative Decoding?",
+            author: "NVIDIA Developer",
+            notes: "Review the draft-and-verify idea before going through the acceptance rule in the module."
           }
         ],
         quiz: [
@@ -998,16 +1220,16 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
-            id: "Dv31P1aTVOs",
-            title: "Moshi & Mimi: Neural Audio Codec and Speech-Text Foundation Model",
-            author: "Kyutai Research",
-            duration: "14m 20s",
-            notes: "Deep technical breakdown of Mimi's causal streaming encoder-decoder, 12.5 Hz frame rate, WavLM semantic distillation into codebook 1, and low-latency acoustic reconstruction.",
-            chapters: [
-              { time: "00:00", label: "Why 12.5 Hz frame rate unlocks real-time audio LLMs" },
-              { time: "03:45", label: "Mimi Split-RVQ: Semantic codebook 1 vs Acoustic 2-8" },
-              { time: "08:10", label: "Causal streaming convolutions for <80ms codec latency" }
-            ]
+            id: "spUNpyF58BY",
+            title: "But What Is the Fourier Transform?",
+            author: "3Blue1Brown",
+            notes: "Build intuition for decomposing a waveform into frequencies before comparing ways to represent audio."
+          },
+          {
+            id: "V4jj-yhiclk",
+            title: "SoundStream: An End-to-End Neural Audio Codec",
+            author: "Neil Zeghidour · RISE Research Institutes of Sweden",
+            notes: "Hear a SoundStream author explain an end-to-end codec and its application to compressed audio."
           }
         ],
         quiz: [
@@ -1079,27 +1301,28 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
-            id: "Dv31P1aTVOs",
-            title: "Moshi: Inner Monologue & Multi-Stream Speech-Text Architecture",
-            author: "Kyutai Research",
-            duration: "14m 20s",
-            notes: "Explains how Inner Monologue aligns time-aligned text tokens with Mimi RVQ streams using an acoustic delay offset to preserve LLM reasoning quality.",
-            chapters: [
-              { time: "05:20", label: "Inner Monologue: Time-aligned text + audio streams" },
-              { time: "09:40", label: "Acoustic delay offset (1-2 steps) derivation" }
-            ]
+            id: "FblY6HvaVu8",
+            title: "Audio Language Models",
+            author: "Neil Zeghidour · Toyota Technological Institute at Chicago",
+            notes: "Get a research perspective on how language models represent and generate audio."
+          },
+          {
+            id: "hm2IJSKcYvo",
+            title: "Unveiling of Moshi",
+            author: "Kyutai",
+            notes: "Watch the research team introduce its real-time voice model and show how it behaves."
           },
           {
             id: "JKA_v5Bb_tI",
-            title: "Moshi The Talking AI - Architecture & Real-Time Speech Breakdown",
+            title: "Moshi The Talking AI",
             author: "Sam Witteveen",
-            duration: "18m 12s",
-            notes: "Practical architectural comparison of speech-native models versus traditional Whisper + LLM + TTS pipelines, highlighting latency and prosody retention.",
+            duration: "15m 28s",
             chapters: [
-              { time: "00:00", label: "Cascaded ASR-LLM-TTS vs Speech-Native ALMs" },
-              { time: "07:15", label: "Multi-stream token hierarchy & RQ-Transformer" },
-              { time: "13:50", label: "Prosody, emotion, and voice consistency" }
-            ]
+              { time: "00:44", label: "Technical components" },
+              { time: "01:58", label: "Demonstration" },
+              { time: "02:16", label: "Duplex audio system" }
+            ],
+            notes: "Preview the system’s components and demonstration before reading the module’s architecture comparison."
           }
         ],
         quiz: [
@@ -1172,27 +1395,22 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         `,
         videos: [
           {
-            id: "Dv31P1aTVOs",
-            title: "Moshi: Full-Duplex Speech-Text Foundation Model for Real-Time Dialogue",
-            author: "Kyutai Research",
-            duration: "14m 20s",
-            notes: "Demonstrates simultaneous dual-stream listening and speaking, 160ms theoretical / 200ms practical latency, RQ-Transformer temporal + depth architecture, and natural overlapping conversation.",
-            chapters: [
-              { time: "01:10", label: "Why full-duplex eliminates turn-taking latency" },
-              { time: "06:30", label: "Dual-stream user + system modeling in RQ-Transformer" },
-              { time: "11:15", label: "Multi-stream training on real conversational overlaps" }
-            ]
+            id: "_LQ7s5Id_eg",
+            title: "Full-Duplex, Real-Time Dialogue with Kyutai",
+            author: "Changelog",
+            notes: "Listen to a discussion with Kyutai about how simultaneous listening and speaking changes interaction."
           },
           {
-            id: "JKA_v5Bb_tI",
-            title: "Full-Duplex Voice AI: Barge-In, Latency & Dual Streams",
-            author: "Sam Witteveen",
-            duration: "18m 12s",
-            notes: "Covers how duplex models handle interruptions, acoustic echo cancellation, and simultaneous audio streams without VAD endpointing delays.",
-            chapters: [
-              { time: "03:40", label: "Turn-taking latency comparison (1.5s vs 200ms)" },
-              { time: "10:25", label: "Handling barge-in & overlapping speech naturally" }
-            ]
+            id: "1uM8jhcqDP0",
+            title: "Live Demo of GPT-4o Real-Time Conversational Speech",
+            author: "OpenAI",
+            notes: "Watch for conversational timing and how the system responds as the speaker changes what they ask."
+          },
+          {
+            id: "kkIAeMqASaY",
+            title: "Meeting AI with GPT-4o",
+            author: "OpenAI",
+            notes: "Watch a second live interaction and compare its turn-taking with the duplex simulator."
           }
         ],
         quiz: [
@@ -2779,35 +2997,37 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
       container.innerHTML = `
         <div class="space-y-8">
           <div>
-            <h3 class="font-bold text-lg">Curated Technical Video Breakdowns</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Click any timestamp chip below a video to jump directly to that derivation or architecture breakdown.</p>
+            <h3 class="font-bold text-lg">Videos for ${mod.title}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Use the notes to choose a video. When chapter links are available, they jump to a specific part.</p>
           </div>
           ${mod.videos.map((v, vIdx) => `
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
-              <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div>
-                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">VIDEO ${vIdx + 1} · ${v.duration}</span>
-                  <h4 class="font-bold text-base mt-1.5">${v.title}</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Speaker / Channel: <strong class="text-slate-700 dark:text-slate-200">${v.author}</strong></p>
+                  <h4 class="font-bold text-base">${escapeHtml(v.title)}</h4>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">${escapeHtml(v.author)}${v.duration ? ` · ${v.duration}` : ''}</p>
                 </div>
+                <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="Watch ${escapeHtml(v.title)} on YouTube" class="text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">Watch on YouTube</a>
               </div>
 
-              <!-- Responsive 16:9 YouTube Embed -->
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(v.notes)}</p>
+
+              ${v.linkOnly ? '' : `
               <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
                 <iframe
                   id="yt-player-${vIdx}"
                   class="w-full h-full"
                   src="https://www.youtube.com/embed/${v.id}?rel=0"
-                  title="${v.title}"
+                  title="${escapeHtml(v.title)}"
+                  loading="lazy"
                   frameborder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowfullscreen
                 ></iframe>
               </div>
+              `}
 
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${v.notes}</p>
-
-              <!-- Interactive Chapter Timestamps -->
+              ${v.chapters?.length ? `
               <div>
                 <div class="text-[11px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-2">Key Technical Chapters (Click to Seek)</div>
                 <div class="flex flex-wrap gap-2">
@@ -2820,12 +3040,13 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
                         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-obsidian-850 hover:bg-indigo-500/15 border border-slate-200 dark:border-slate-700 hover:border-indigo-500/40 transition-colors"
                       >
                         <span class="font-mono font-semibold text-indigo-600 dark:text-cyan-400">${ch.time}</span>
-                        <span class="text-slate-700 dark:text-slate-300">${ch.label}</span>
+                        <span class="text-slate-700 dark:text-slate-300">${escapeHtml(ch.label)}</span>
                       </button>
                     `;
                   }).join('')}
                 </div>
               </div>
+              ` : ''}
             </div>
           `).join('')}
         </div>
@@ -3025,7 +3246,7 @@ Provide clear, mathematically accurate explanations using LaTeX ($...$ for inlin
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function formatMarkdownLite(text) {
