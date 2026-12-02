@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading Alisa Liu’s Book of LLMs | Chibu-Learning</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --page: #07090e;
+      --card: #0d111a;
+      --border: #243049;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --link: #a5b4fc;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --page: #f8fafc;
+        --card: #fff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #334155;
+        --link: #3730a3;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.65 system-ui, sans-serif; }
+    a { color: var(--link); text-underline-offset: .2em; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: .25rem; }
+    header { border-bottom: 1px solid var(--border); background: var(--card); }
+    header > div, main { width: min(65rem, calc(100% - 2rem)); margin-inline: auto; }
+    header > div { padding-block: .85rem; }
+    header a { font-weight: 700; }
+    main { padding-block: clamp(2rem, 6vw, 4rem); }
+    h1, h2 { line-height: 1.2; }
+    h1 { max-width: 23ch; margin: 0 0 1rem; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.035em; }
+    h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
+    p { margin: 0 0 .85rem; color: var(--muted); }
+    .intro { max-width: 65ch; }
+    .primary { display: inline-block; margin: .25rem 0 1.75rem; padding: .55rem .9rem; border: 1px solid var(--link); border-radius: .65rem; font-weight: 650; }
+    .sections { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+    article { min-width: 0; padding: clamp(1rem, 3vw, 1.4rem); border-radius: .85rem; border: 1px solid var(--border); background: var(--card); }
+    ul { margin: 0; padding-left: 1.2rem; }
+    li + li { margin-top: .25rem; }
+    details { margin: .75rem 0 1rem; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .55rem; }
+    details p { margin: .55rem 0 0; }
+    summary { cursor: pointer; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <header><div><a href="index.html">Back to Chibu-Learning</a></div></header>
+  <main>
+    <h1>Reading Alisa Liu’s Book of LLMs</h1>
+    <p class="intro">Alisa Liu’s original notes are on Notion. Use this guide to jump to her sections, try a companion example, or find related lessons and labs on Chibu-Learning.</p>
+    <a class="primary" href="https://alisawuffles.notion.site/alisa-s-book-of-llms">Open the full original book on Notion</a>
+
+    <div class="sections">
+      <article id="neural-networks">
+        <h2>Perceptrons, activations, and learning</h2>
+        <p>A multilayer perceptron alternates affine maps with nonlinear activations. Without a nonlinearity, two affine layers collapse into one affine map. ReLU clips negative inputs to zero, while sigmoid saturates near 0 and 1. Backpropagation applies the chain rule to send gradients through each operation. SGD uses that gradient for a parameter update, while Adam also keeps running estimates of the gradient and its square.</p>
+        <details>
+          <summary>Find the gradient of a tiny network</summary>
+          <p>Let h = ReLU(2w − 1) and L = (h − 3)². At w = 1, h = 1 and dL/dw = 2(1 − 3) × 2 = −8. A gradient descent step at learning rate 0.1 moves w to 1.8.</p>
+        </details>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2d17eb873605800a9149c2c8aec7252c">Alisa’s neural network chapter</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2d17eb873605805194b1dfc597abdcd4">Alisa’s activation function notes</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2de7eb873605808084f0f9e73e97a2ac">Alisa’s backpropagation notes</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2cd7eb873605809dbe42fdfc81f81038">Alisa’s guide to optimizers</a></li>
+          <li><a href="index.html#module-0/fundamentals">Chibu-Learning’s math foundations</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Stable math, sampling gradients, and formal languages</h2>
+        <p>Subtracting the largest logit before exponentiating keeps softmax numerically stable. A sampled token ID has no ordinary pathwise derivative with respect to its logits. REINFORCE uses the derivative of the log probability, whereas Gumbel–Softmax gives a differentiable relaxation of categorical sampling.</p>
+        <p>A finite-state machine can check whether a string has an even number of ones. Recognizing balanced parentheses at arbitrary depths requires unbounded memory, such as a stack.</p>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2e97eb873605808eaccef0dd14a6d040">Alisa’s mathematical notes</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#3247eb873605807288ebee2a3f885894">Alisa on differentiating through sampling</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#33e7eb8736058070994ce9236def4d12">Alisa’s formal-language section</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Transformer shapes, parameters, and compute</h2>
+        <p>Weights, intermediate activations, and operations answer different questions. A bias-free projection from width d to width h stores d × h weights. On N tokens it produces N × h output elements and costs roughly 2 × N × d × h forward FLOPs when a multiply-add counts as two.</p>
+        <details>
+          <summary>Count a 64-to-128 projection applied to 32 tokens</summary>
+          <p>There are 8,192 weights and 4,096 output elements. The forward projection costs approximately 524,288 FLOPs.</p>
+        </details>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2d17eb873605805ea70feaa44f632886">Alisa’s transformer chapter</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#3027eb873605803cbe9af8980c3ba36a">Alisa’s parameter, activation, and FLOP accounting</a></li>
+          <li><a href="index.html#module-2/fundamentals">Chibu-Learning’s attention and transformer components lesson</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Inference, batching, and GPU constraints</h2>
+        <p>Padding inputs to the maximum length can waste work. Packing puts sequences into a shared buffer and preserves their boundaries so independent sequences cannot attend to each other. During serving, continuous batching admits new requests as others finish. Each request’s KV cache grows with its retained context.</p>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2ed7eb87360580829d65f39c901c2ef2">Alisa’s inference chapter</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#31f7eb87360580ed9ab6d1362937edab">Alisa on batching and packing</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2ec7eb8736058041b513ffee83df71a2">Alisa’s GPU notes</a></li>
+          <li><a href="index.html#module-5/lab">Chibu-Learning’s decoding lab</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Recurrent models and state space models</h2>
+        <p>A basic RNN updates a hidden vector at each token. An LSTM uses gates and a cell state to carry information across more steps. In a simple state space recurrence such as sₜ = 0.8sₜ₋₁ + xₜ, the effect of an earlier input fades by a factor of 0.8 per step. A transformer uses attention to look up earlier tokens, typically via a KV cache during decoding.</p>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2f67eb8736058035aa12e6287c770476">Alisa’s comparison of alternative architectures</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2d17eb873605804f80dfee0f622e523f">Alisa’s state space model notes</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Scaling, precision, and parallel training</h2>
+        <p>BF16 and FP16 use the same number of bits, but BF16 budgets more for the exponent. Data parallelism splits batches across replicas, tensor parallelism splits operations within a layer, and pipeline parallelism assigns successive layers to different devices.</p>
+        <details>
+          <summary>Choose a collective to combine replicated gradients</summary>
+          <p>All-reduce sums corresponding gradients and returns the sum to every replica. With equally sized local batches, dividing by the replica count gives the global mean.</p>
+        </details>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2f67eb87360580f290edfea352bbe7f4">Alisa’s scaling notes</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2f47eb8736058038a3c9ca7240689a57">Alisa’s notes on numerical formats</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2f47eb8736058007adf0fa9cd014bd65">Alisa’s parallelism and collectives chapter</a></li>
+          <li><a href="index.html#module-3/lab">Chibu-Learning’s training compute and memory lab</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Policy gradients and preference learning</h2>
+        <p>Policy gradients use sampled actions and their estimated returns or advantages to update a model. PPO clips part of the objective to limit the incentive for large probability-ratio changes. GRPO compares groups of completions for a prompt. DPO trains on preference pairs without an online PPO loop.</p>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2e67eb87360580f788b3c1d5221a620d">Alisa’s post-training chapter</a></li>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2fe7eb87360580ae81c8ca857e5cedf7">Alisa’s policy gradient section</a></li>
+          <li><a href="index.html#module-4/videos">Chibu-Learning’s RLHF, DPO, and GRPO videos</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h2>Vision and audio in language models</h2>
+        <p>To condition a language model on an image, one approach is to split the image into patches, encode them with a vision model, and project the features to the language model’s embedding width. Audio models can similarly project speech features or convert audio into discrete codec tokens.</p>
+        <details>
+          <summary>Count image patches before adding special tokens</summary>
+          <p>A 224 × 224 image split into non-overlapping 16 × 16 patches has 14 patches along each axis and 196 patches in total.</p>
+        </details>
+        <ul>
+          <li><a href="https://alisawuffles.notion.site/alisa-s-book-of-llms#2f47eb87360580829344cb2ebcc16b84">Alisa’s multimodality chapter</a></li>
+          <li><a href="index.html#module-6/lab">Chibu-Learning’s audio codec lab</a></li>
+          <li><a href="index.html#module-7/fundamentals">Chibu-Learning’s audio-language model lesson</a></li>
+        </ul>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
