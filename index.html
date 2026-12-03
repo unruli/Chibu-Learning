@@ -155,7 +155,7 @@
       <!-- Footer Info -->
       <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
         <span>9 Deep-Dive Modules</span>
-        <span class="font-mono px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">v2.7 Math-Audio-Duplex</span>
+          <a href="https://alisawuffles.notion.site/alisa-s-book-of-llms" class="text-indigo-700 underline underline-offset-2 dark:text-indigo-300">Source notes by Alisa Liu</a>
       </div>
     </aside>
 
@@ -392,6 +392,54 @@
                   </details>
                 </div>
               </div>
+            </section>
+
+            <section aria-labelledby="core-lessons-0" class="space-y-4">
+              <h3 id="core-lessons-0" class="text-xl font-bold">Neural network essentials</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Perceptrons, MLPs, and activations</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>One neuron computes $z=x^\top w+b$ and applies a function $a=f(z)$. In a batched layer, writing examples as rows gives $Z=XW+b$. If $X$ is $B\times d$ and the layer has $h$ outputs, the mathematical weight matrix is $d\times h$. PyTorch stores the weights of <code>Linear</code> as $h\times d$ and uses their transpose in this convention.</p>
+                  <p>Without a nonlinearity, a stack of affine maps still acts like a single affine map. ReLU keeps positive inputs and clips negative ones. Sigmoid and tanh saturate far from zero, where their gradients become small. SiLU scales each input with its sigmoid, and gated feed-forward layers use it to control how much information passes through another projection.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Which activation changes −2 to 0 while leaving 3 unchanged?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">ReLU gives (0, 3). Sigmoid would map both inputs into the interval between 0 and 1.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Backpropagation through a linear layer</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>Suppose $Z=XW+b$ and $G=\partial L/\partial Z$. With row-major examples, $\partial L/\partial X=GW^\top$ and $\partial L/\partial W=X^\top G$. Each example contributes to the same bias, so $\partial L/\partial b$ is the sum of the rows of $G$.</p>
+                  <p>At a branch in the computation graph, add the contributions from all downstream uses. For example, if $h=2w$ and $L=h^2+3h$, the derivative with respect to $w$ is $2(2h+3)$ because both terms depend on $h$.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">A shared bias receives upstream gradients 2, −3, and 5. What is its gradient?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">The gradient is 2 − 3 + 5 = 4. If the loss computation already divided by batch size, that factor is already included in the upstream gradients.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Choosing an optimizer and learning rate</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>SGD subtracts the current gradient times a learning rate. Momentum smooths updates across steps. Adam also scales updates using running estimates of squared gradients. AdamW applies weight decay separately from that adaptive gradient step.</p>
+                  <p>A schedule controls the step size over training. Warmup increases it early in training, and decay reduces it later. A rising loss can be a sign that the step is too large, though data issues, numerical overflow, and incorrect loss scaling can cause similar symptoms.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">For L(w) = w², when can a single gradient step move a nonzero w farther from zero?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">The update is w′ = (1 − 2η)w. For a positive learning rate η greater than 1, the magnitude increases.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Log-sum-exp and gradients through sampling</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>For logits $z$ with maximum $m$, compute $\log\sum_i e^{z_i}=m+\log\sum_i e^{z_i-m}$. This keeps every exponent at most zero. Use log probabilities when summing losses over a sequence, especially when the probability of the full sequence would be too small to represent directly.</p>
+                  <p>A discrete sampled token ID does not provide an ordinary pathwise derivative back to its logits. REINFORCE instead weights the derivative of the sampled action’s log probability by a reward or advantage. Gumbel–Softmax gives a continuous approximation to categorical sampling when a differentiable surrogate is useful.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Why does subtracting 1,000 from logits (1,000, 999) preserve softmax?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">Both exponentials receive the same factor, which cancels in normalization. The shifted logits (0, −1) give the same probabilities without computing e¹⁰⁰⁰.</p>
+                </details>
+              </article>
             </section>
 
             <h3 class="text-xl font-bold pt-2">Math for LLMs</h3>
@@ -644,6 +692,32 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-1" class="space-y-4">
+              <h3 id="core-lessons-1" class="text-xl font-bold">What tokens represent</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">From tokens to vectors</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>The tokenizer maps text to integer IDs. An embedding table then maps each ID to a learned vector. With vocabulary size $V$ and embedding width $d$, the table contains $Vd$ parameters. A language model may reuse those weights for its output projection, depending on whether it ties input and output embeddings.</p>
+                  <p>A larger vocabulary can reduce the number of tokens needed for common strings, while increasing the size of the embedding table and the number of candidates scored at each output position. Measure token counts on representative text. The trade-off may look different for code, English, and another language.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">A vocabulary grows from 32,000 to 40,000 at width 768. How many extra embedding parameters does it need?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">8,000 × 768 = 6,144,000 extra parameters in the input table. An untied output table of the same size would add that many again.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Formal languages and constrained generation</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>A regular language can be recognized with finite state. A recognizer can track whether it has seen an even or odd number of digits without storing the whole string. Arbitrarily nested parentheses require a recognizer that can keep track of unmatched opens, using a stack in the general parsing case.</p>
+                  <p>When generating structured output, a decoder can mask tokens that are incompatible with the current grammar state. Because a single token can contain several characters, the constraint must check the entire token string, including transitions across token boundaries.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Why is checking only the first character of a candidate token insufficient for JSON?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">A token can begin with a valid character and end with characters that make the partial document invalid.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">1.1 Byte-Pair Encoding (BPE) & Subword Fertility</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -777,6 +851,44 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-2" class="space-y-4">
+              <h3 id="core-lessons-2" class="text-xl font-bold">Inside a language model</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Follow a token through a decoder block</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>A common pre-normalized decoder block first normalizes the residual stream, forms query, key, and value projections, applies masked attention, and adds the result back. It then normalizes again, applies a position-wise feed-forward network, and adds a second residual update. The last model layer feeds an output projection that scores vocabulary entries.</p>
+                  <p>For batch size $B$, sequence length $T$, and model width $d$, the residual stream keeps shape $(B,T,d)$ across blocks. An output vocabulary of size $V$ gives logits of shape $(B,T,V)$ if you score every position. During generation, only the last position’s logits are needed to choose the next token.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Why does the attention output need to return to width d?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">The residual addition combines two tensors element by element. The attention output projection returns the result to the residual stream’s width.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Count parameters, activations, and FLOPs</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>For a bias-free $d\times h$ projection on $N$ token vectors, the weights have $dh$ entries, the output holds $Nh$ values, and the forward multiply costs approximately $2Ndh$ FLOPs if a multiply-add counts as two. In training, one matrix multiply forms the input gradient and another forms the weight gradient, giving roughly twice the forward FLOPs for that operation’s backward pass.</p>
+                  <p>For a conventional attention block with query, key, value, and output projections all of width $d$, those projections use about $4d^2$ weights, ignoring biases. Forming attention scores also costs compute even though the score matrix is an activation. Grouped-query attention changes the key and value projection widths, so the $4d^2$ count does not apply unchanged.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Count a projection from width 64 to 128 over 32 tokens.</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">It has 8,192 weights, 4,096 output values, and approximately 524,288 forward FLOPs. At two bytes per output value, the output tensor alone occupies 8,192 bytes.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">RNNs, LSTMs, and state space models</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>A vanilla RNN updates a hidden state with $h_t=\tanh(W_hh_{t-1}+W_xx_t+b)$. Backpropagation through many of these updates multiplies Jacobians, which can weaken or amplify gradients. An LSTM adds a separate cell state, updated as $c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t$. The forget gate $f_t$ controls what remains and the input gate $i_t$ controls what gets written.</p>
+                  <p>A linear state space model has a transition such as $s_t=As_{t-1}+Bx_t$ and a readout such as $y_t=Cs_t$. Selective models can adapt parts of the update to the input, letting the same architecture retain some information longer than others.</p>
+                  <p>In autoregressive decoding, a recurrent model can summarize the past in a fixed-size state for a fixed model. A transformer with full attention instead retains per-token keys and values. A fixed state reduces the need to store past tokens, but it makes remembering individual details depend on what survived the state updates.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">For sₜ = 0.8sₜ₋₁ + xₜ, how much of a single input’s contribution remains after three steps?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">It is multiplied by 0.8 three times, leaving 0.512 of the original contribution.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">2.1 Scaled Dot-Product & Grouped-Query Attention (GQA)</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -895,6 +1007,43 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-3" class="space-y-4">
+              <h3 id="core-lessons-3" class="text-xl font-bold">Training systems from first principles</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">GPU memory, arithmetic intensity, and precision</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>Estimate arithmetic intensity as FLOPs divided by bytes moved. A kernel that reads many bytes for each operation may be limited by memory bandwidth. Reusing data in fast on-chip storage and batching more work can raise the amount of arithmetic performed per byte moved.</p>
+                  <p>FP16 and BF16 both use two bytes per value. BF16 has a wider exponent range and FP16 has more significand bits. Mixed-precision training can use lower precision for selected operations and higher precision where needed for accumulation or persistent state. FP16 gradients may need loss scaling to reduce underflow.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">A kernel performs 12 billion FLOPs and moves 3 billion bytes. What is its arithmetic intensity?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">It performs 4 FLOPs per byte. Compare that with the hardware’s ratio of peak compute to peak bandwidth when estimating the likely bottleneck.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Collectives and parallel training</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>All-reduce combines tensors and returns the result to every rank. All-gather builds a full view from shards. Reduce-scatter sums corresponding entries and leaves each rank with only its part of the output. These operations make distributed training possible, but communication time depends on the topology and the amount of data moved.</p>
+                  <p>Data parallelism distributes examples across model replicas. Tensor parallelism splits operations within a layer. Pipeline parallelism distributes groups of layers and uses microbatches to keep stages busy, though the first and last stages can still have idle time while the pipeline fills and drains.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Four data-parallel replicas have equal-size batches and scalar gradients 1, 3, 0, and 4. What update gradient should each use?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">An all-reduce sum gives 8 on each replica. Divide by 4 to obtain the mean gradient of 2.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">What takes memory during training?</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>Weights, gradients, optimizer state, saved activations, and temporary work buffers contribute to peak training memory. Their lifetimes differ. Saved forward activations can grow as you increase sequence length or batch size, even with exactly the same number of parameters.</p>
+                  <p>Activation checkpointing discards selected intermediates and recomputes them during the backward pass. Sharding optimizer states or weights tackles a different part of the memory budget. Profile peak memory before choosing which technique to apply.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Which approach trades extra computation for lower saved activation memory?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">Activation checkpointing. It recreates selected forward activations when the backward pass needs them.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">3.1 Chinchilla Scaling Laws & Compute Budget ($C \approx 6ND$)</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -998,6 +1147,22 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-4" class="space-y-4">
+              <h3 id="core-lessons-4" class="text-xl font-bold">How models learn from feedback</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Policy gradients, PPO, and preference data</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>A policy gradient increases the log probability of sampled actions with positive advantage and decreases it for negative advantage. In a language model, the log probability of a completion is the sum of its per-token log probabilities. A baseline can reduce variance in the updates.</p>
+                  <p>A common RLHF pipeline fits a reward model to human preferences and then optimizes a policy using that signal. PPO compares a sampled action’s new and old probabilities with ratio $r$. For advantage $A$, the clipped objective uses the smaller of $rA$ and $\operatorname{clip}(r,1-\epsilon,1+\epsilon)A$.</p>
+                  <p>GRPO estimates a relative advantage from several sampled answers to the same prompt. For rewards $(1,0,1)$, subtracting the group mean gives $(1/3,-2/3,1/3)$ before scaling by the group standard deviation. DPO instead uses preferred and rejected answers already collected in a dataset, relative to a reference policy.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Which approach can start directly with a fixed dataset of preferred and rejected completions?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">DPO. It fits a pairwise preference objective without running an online PPO loop.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">4.1 Low-Rank Adaptation (LoRA) & QLoRA</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -1091,6 +1256,32 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-5" class="space-y-4">
+              <h3 id="core-lessons-5" class="text-xl font-bold">How inference handles requests</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Padding, packing, and continuous batching</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>Padding gives a batch a rectangular shape by filling unused positions. Packing puts multiple shorter sequences in one buffer and uses segment-aware attention so independent examples do not see one another. During serving, continuous batching instead changes which requests are in the active batch as decoding progresses.</p>
+                  <p>KV memory depends on how many tokens remain cached. Grouped-query attention reduces the number of key and value heads. Quantization reduces bytes per cached value. A sliding window can cap the number of retained tokens if the architecture supports it. These techniques change different factors in the memory budget.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">Two prompts contain 3 and 7 tokens. How many positions are padded in a 2 × 7 rectangle?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">There are 14 slots but only 10 real tokens, so 4 slots are padding. Packing can avoid these slots when the kernel respects each sequence boundary.</p>
+                </details>
+              </article>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">Top-k, nucleus sampling, and temperature</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>Temperature divides logits before converting them to probabilities. Lower temperatures sharpen the distribution. Top-k keeps a fixed number of candidates. Nucleus sampling (top-p) keeps the smallest probability-ranked prefix whose cumulative mass reaches the threshold, then renormalizes the retained probabilities.</p>
+                  <p>On easy predictions, a nucleus can contain very few tokens. On uncertain predictions, the same threshold can retain many more. A greedy decoder picks the largest score directly.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">With probabilities (0.55, 0.25, 0.15, 0.05), which candidates are retained by top-p = 0.8?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">The first two. Their cumulative mass reaches 0.8, and their probabilities are renormalized to 0.6875 and 0.3125.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">5.1 Prefill (Compute-Bound) vs. Decode (Memory-Bound)</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -1273,6 +1464,21 @@ assert torch.allclose(J_analytic, J_autograd, atol=1e-6)</code></pre>
         ],
         fundamentals: String.raw`
           <div class="space-y-6">
+            <section aria-labelledby="core-lessons-7" class="space-y-4">
+              <h3 id="core-lessons-7" class="text-xl font-bold">Beyond speech</h3>
+              <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-obsidian-900">
+                <h4 class="font-bold text-indigo-700 dark:text-indigo-300">From image patches to multimodal context</h4>
+                <div class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  <p>An image can be split into patches and encoded as a sequence of vision features. One family of vision-language models projects those features to the language model’s embedding width and uses them to condition text generation. This is analogous to projecting a stream of continuous audio features, although a codec can instead provide discrete audio IDs.</p>
+                  <p>A contrastive model such as CLIP learns image and text representations that align for matching pairs. A model such as LLaVA connects a visual encoder to a language model for image-conditioned conversation. Keep track of what the task needs: a shared embedding for retrieval, or visual features that affect the generation of an answer.</p>
+                </div>
+                <details class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+                  <summary class="cursor-pointer font-semibold">How many nonoverlapping 16 × 16 patches fit in a 224 × 224 image before special tokens or pooling?</summary>
+                  <p class="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">There are 14 patches on each axis, for 14 × 14 = 196 patch positions.</p>
+                </details>
+              </article>
+            </section>
+
             <div class="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xs">
               <h3 class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">7.1 Three Architectural Paradigms for Audio-Language Models</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">

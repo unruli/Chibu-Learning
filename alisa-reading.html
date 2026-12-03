@@ -60,7 +60,6 @@
     .feedback:empty { margin: 0; }
     .related-lesson { display: inline-block; margin-top: 1rem; font-size: .9rem; }
     .completion { margin: 0 0 .5rem; color: var(--link); font-size: .9rem; font-weight: 700; }
-    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
   </style>
 </head>
 <body>
@@ -119,6 +118,7 @@
         <h2>Recurrent models and state space models</h2>
         <p>A basic RNN updates a hidden vector at each token. An LSTM uses gates and a cell state to carry information across more steps. In a simple state space recurrence such as sₜ = 0.8sₜ₋₁ + xₜ, the effect of an earlier input fades by a factor of 0.8 per step. A transformer uses attention to look up earlier tokens, typically via a KV cache during decoding.</p>
         <div class="practice-question"></div>
+        <a class="related-lesson" href="index.html#module-2/fundamentals">Study sequence architectures</a>
       </article>
 
       <article id="parallel-training">
@@ -147,10 +147,9 @@
           <p>A 224 × 224 image split into non-overlapping 16 × 16 patches has 14 patches along each axis and 196 patches in total.</p>
         </details>
         <div class="practice-question"></div>
-        <a class="related-lesson" href="index.html#module-6/lab">Try the audio codec lab</a>
+        <a class="related-lesson" href="index.html#module-7/fundamentals">Study vision and audio representations</a>
       </article>
     </div>
-    <footer>Some topics were inspired by <a href="https://alisawuffles.notion.site/alisa-s-book-of-llms">Alisa Liu’s Book of LLMs</a>.</footer>
   </main>
   <script>
     const exercises = {
